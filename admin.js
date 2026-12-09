@@ -169,7 +169,7 @@ function report(){
   $('#repDl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([doc()],{type:'text/html'}));a.download=`결과리포트_${c.company}.html`;a.click()};
 }
 function repHtml(c,visits,rv,L,cons,Q){
-  return `<div class="small">2026 경남 에듀테크 시연 및 설명회 · 업체 결과 리포트 (해당 업체 자료만)</div>
+  return `<div class="small">2026 경남 에듀테크 시연 설명회 · 업체 결과 리포트 (해당 업체 자료만)</div>
   <h1 style="font:400 24px var(--pop)">${esc(c.company)} · ${esc(c.service)}</h1>
   <div class="kpi k" style="margin-top:10px">${visits.map(v=>`<div class="kp"><b>${v.n}</b><span>${v.d.label} ${v.b.code} 방문</span></div>`).join('')}<div class="kp"><b>${rv.length}</b><span>체험 쪽지</span></div><div class="kp"><b>${L.length}</b><span>연락 희망</span></div>${cons?`<div class="kp"><b>${cons}</b><span>상담 희망</span></div>`:''}</div>
   <h2 class="sub">체험 쪽지 모음</h2>${dist(Q,rv.map(r=>r.a||{}))}

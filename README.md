@@ -1,4 +1,4 @@
-# 에듀테크 캔디 팝업 (2026 경남 에듀테크 시연 및 설명회 · 12/14~15)
+# 에듀테크 팝업스토어 (2026 경남 에듀테크 시연 설명회 · 12/14~15)
 - 구성: index.html + data.js(업체·배정·배치도·저장소) + intro.js(업체 소개) + sync.js(서버) + app.js(선생님 화면) + admin.js(운영실) + consult.js(상담 예약·매칭) + pick.js(키워드로 찾기) + chat.js(직접 적어 찾기) + qr.js(QR 생성)
 - 서버: Firebase `gne-edutech-expo` (coolhot1274 계정, Spark 무료, Firestore 서울). 선생님=익명 로그인, 운영실=같은 주소 `#admin` 또는 교육청 로고 5번 탭 → 비밀번호(파일은 저장소 밖 `_private/`)
 - 테스트: 주소 끝에 `?test=1` → 부스 카드에 '테스트: 바로 받기' 버튼. 실제는 부스 QR(`?s=A-8.코드`) 또는 QR 아래 4자리 코드.
