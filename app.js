@@ -90,9 +90,10 @@ function renderHome(){
   $('#pills').innerHTML=[`<span class="pill c">${evName()} 코인 ${ck}개</span>`,
     c.reviewOn?`<span class="pill">체험 쪽지 ${Object.keys(me.reviews).length}장</span>`:'',
     me.raffleNo?`<span class="pill t">추첨 응모 완료</span>`:''].join('');
-  $('#surveyStripSub').textContent=me.raffleNo?'응모 완료! 결과는 현장에서 알려 드려요':'나가기 전에 꼭! 경품 추첨에 응모돼요';
+  $('#surveyStripSub').textContent=me.raffleNo?'응모 완료!':'나가기 전에 꼭!';
   $('#surveyStripOk').textContent=me.raffleNo?'DONE':'GO';
-  $('#quizCtaSub').textContent=me.course?`내 맛: ${me.course.flavor} · 다시 해 볼까요?`:'질문 5개 · 나에게 맞는 팝업 코스';
+  $('#quizCtaSub').textContent=me.course&&me.course.flavor!=='pick'?`내 맛: ${me.course.flavor}`:'질문 5개 추천 코스';
+  {const tc=$('#tlCandy');if(tc)tc.textContent=`캔디 ${tot}개 · 코인 ${ck}개`;const cn=$('#courseNone');if(cn)cn.classList.toggle('hide',!!(me.course&&me.course.day===day))}
   // 코스
   const cr=me.course&&me.course.day===day?me.course:null;
   $('#courseWrap').classList.toggle('hide',!cr);
@@ -115,6 +116,14 @@ function renderHome(){
   $$('#shelf [data-open]').forEach(x=>x.onclick=()=>openBooth(x.dataset.open));
 }
 $('#quizCta').onclick=()=>openQuiz();
+/* 홈 진열창 버튼과 서랍 */
+function fold(name,force){let opened=false;$$('#v-home .fold').forEach(f=>{const on=f.dataset.f===name&&(force||!f.classList.contains('open'));f.classList.toggle('open',on);if(on)opened=f});
+  $$('.st-drawers button').forEach(b=>b.classList.toggle('on',!!opened&&b.dataset.fold===name));if(opened)setTimeout(()=>opened.scrollIntoView({behavior:'smooth',block:'nearest'}),60)}
+{const hb=$('#howBtn');if(hb)hb.onclick=()=>{try{sessionStorage.removeItem('expo26_intro');localStorage.removeItem('expo26_seen')}catch(e){}location.reload()}}
+$('#tlMap').onclick=()=>go('map');$('#tlVend').onclick=()=>go('gacha');
+$('#tlPick').onclick=()=>window.ExpoPick?window.ExpoPick.open():(window.ExpoChat&&window.ExpoChat.open());
+$('#tlCons').onclick=()=>fold('consult',true);
+$$('.st-drawers button').forEach(b=>b.onclick=()=>fold(b.dataset.fold));
 $('#surveyStrip').onclick=()=>{go('gacha');setTimeout(()=>$('#special').scrollIntoView({behavior:'smooth'}),60)};
 
 /* ---------- 지도 ---------- */
@@ -182,18 +191,24 @@ function renderGrid(){
   const minY=Math.min(...As.map(i=>i.y)), maxY=Math.max(...As.map(i=>i.y)), rowOf=y=>Math.round((y-minY)/1.5)+1, rows=rowOf(maxY)+1;
   const crs=me.course&&me.course.day===day?me.course.codes:[];
   const cell=(it,style)=>{const b=bs.find(x=>x.code===it.code)||{code:it.code,type:it.code[0]==='A'?'demo':'consult'},cons=b.type==='consult',st=me.stamps[key(day,it.code)],ri=crs.indexOf(it.code);
-    return `<button class="gc ${cons?'cons':''} ${b.c?'':'soon'} ${st?'st':''} ${boothMatch(b)?'':'dim'} ${ri>=0?'rt':''}" data-open="${it.code}" style="${style};--tc:${b.c?tagColor(b.c.tag):'#cfd5e6'}"><span class="k">${it.code}</span><span class="s">${b.c?esc(shortSv(b.c)):(cons?'곧 공개':'준비 중')}</span>${ri>=0?`<span class="rn">${ri+1}</span>`:''}</button>`};
+    return `<button class="gc ${cons?'cons':''} ${b.c?'':'soon'} ${st?'st':''} ${boothMatch(b)?'':'dim'} ${ri>=0?'rt':''}" data-open="${it.code}" style="${style};--tc:${b.c?tagColor(b.c.tag):'#cfd5e6'};--rot:${[-.7,.5,-.3,.8,0,-.5][(parseInt(it.code.slice(2))||0)%6]}deg">${b.c?'<i class="tp"></i>':''}${st?'<em class="vs">방문</em>':''}<span class="k">${it.code}</span><span class="s">${b.c?esc(shortSv(b.c)):(cons?'곧 공개':'준비 중')}</span>${ri>=0?`<span class="rn">${ri+1}</span>`:''}</button>`};
   const avail=Math.max(380,Math.min(560,innerHeight-360)), gh=Math.max(17,Math.min(24,Math.floor(avail/rows)));
   const door=F.items.find(i=>i.label==='3전시장 출입구'), info=F.items.find(i=>i.label==='안내 부스');
   const usedTags=B.tags.filter(t=>bs.some(b=>b.c&&b.c.tag===t));
-  G.innerHTML=`<div class="gmap"><div class="ghead"><b>제3전시장 한눈 지도</b><span>누르면 소개 · 월·화 같은 자리</span></div>
+  const open_=bs.filter(b=>b.c),doneN=open_.filter(b=>me.stamps[key(day,b.code)]).length,leftN=open_.length-doneN;
+  const isl=As.filter(i=>colOf(i.x)===3).map(i=>rowOf(i.y)),r1=Math.min(...isl);
+  G.innerHTML=`<div class="gmap"><div class="ghead"><b>제3전시장 지도</b><span>카드를 누르면 소개 · 월·화 같은 자리</span></div>
    <div class="gB">${Bs.map(it=>cell(it,'')).join('')}</div>
-   <div class="gA" style="--gh:${gh}px">${As.map(it=>cell(it,`grid-column:${colOf(it.x)};grid-row:${rowOf(it.y)}/span 2`)).join('')}
+   <div class="gA" style="--gh:${gh}px"><i class="road" style="grid-column:2;grid-row:1/span ${rows+1}"></i><i class="road" style="grid-column:5;grid-row:1/span ${rows+1}"></i>
+   ${r1>3?`<span class="gnote c" style="grid-column:3/5;grid-row:1/${r1}">↑ 상담 코너<br>1:1로 편하게</span>`:''}
+   ${As.map(it=>cell(it,`grid-column:${colOf(it.x)};grid-row:${rowOf(it.y)}/span 2`)).join('')}
    ${info?`<div class="gfac" style="grid-column:6;grid-row:${rows}/span 2">안내 부스</div>`:''}
    ${door?`<div class="gfac door" style="grid-column:3/5;grid-row:${rows}/span 2">↑ 출입구 (로비)</div>`:''}</div>
+   <div class="gprog"><b>${doneN}</b>/ ${open_.length}<div class="bar"><i style="width:${open_.length?Math.round(doneN/open_.length*100):0}%"></i></div><span>${leftN?leftN+'곳 남았어요':'다 돌았어요!'}</span><button id="gVend">${evName()}</button></div>
    </div>`;
+  {const gv=$('#gVend');if(gv)gv.onclick=()=>go('gacha')}
   requestAnimationFrame(()=>{const a=G.querySelector('.gA');if(!a)return;const top=a.getBoundingClientRect().top;if(top<=0)return;const nav=document.querySelector('#nav');const nh=nav?innerHeight-nav.getBoundingClientRect().top:96;
-    a.style.setProperty('--gh',Math.max(15,Math.min(26,Math.floor((innerHeight-top-nh-14)/(rows+1))))+'px')});
+    a.style.setProperty('--gh',Math.max(15,Math.min(26,Math.floor((innerHeight-top-nh-64)/(rows+1))))+'px')});
   $$('#gridView [data-open]').forEach(x=>x.onclick=()=>{const b=bs.find(y=>y.code===x.dataset.open);if(b&&b.c)openBooth(b.code);else toast('이 자리는 곧 공개돼요')});
 }
 function renderList(){
@@ -532,7 +547,7 @@ function hello(){
 }
 
 /* ---------- 탭 ---------- */
-function go(v){view=v;$('#days').classList.toggle('compact',v==='map'||v==='gacha');if(v==='map')setTimeout(()=>{try{renderGrid()}catch(e){}},30);['home','map','gacha','my'].forEach(x=>$('#v-'+x).classList.toggle('hide',x!==v));$('.hero').classList.toggle('hide',v!=='home');
+function go(v){view=v;{const sh=$('.st-head');if(sh)sh.classList.toggle('mini',v!=='home')}$('#days').classList.toggle('compact',v==='map'||v==='gacha');if(v==='map')setTimeout(()=>{try{renderGrid()}catch(e){}},30);['home','map','gacha','my'].forEach(x=>$('#v-'+x).classList.toggle('hide',x!==v));$('.hero').classList.toggle('hide',v!=='home');
   $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===v));window.scrollTo(0,0);renderAll();
   if(v==='map'&&filter==='course'&&me.course){const it=F.items.find(i=>i.code===me.course.codes[0]);if(it)setTimeout(()=>{const s=$('#mapScroll');s.scrollTop=Math.max(0,it.y*zoom-120);s.scrollLeft=Math.max(0,it.x*zoom-100)},30)}}
 $$('#nav [data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
@@ -547,7 +562,7 @@ const qrArrive=(()=>{const m=/[?&]s=([AB]-\d+)\.([A-Z0-9]{4})/i.exec(location.se
   const b=S.booths(day).find(x=>x.code===code);
   setTimeout(()=>{if(!b||!b.c){toast(code+' 자리는 지금 준비 중이에요');return}
     if(me.stamps[key(day,code)]){openBooth(code);toast('이미 받은 캔디예요')}else giveCandy(b)},350);return true})();
-if(!me.name&&!me.joined&&!qrArrive)hello();
-window.__expo={openBooth,go,openQuiz,get me(){return me},renderAll,get day(){return day},setDay(d){day=d;renderAll()},toast,save,esc,introOf,shortSv,recommend:typeof recommend==='function'?recommend:null,closeSheet};
+/* 첫 인사 시트는 자동으로 띄우지 않음(들어오자마자 입력 요구 안 함) */
+window.__expo={fold,hello,openBooth,go,openQuiz,get me(){return me},renderAll,get day(){return day},setDay(d){day=d;renderAll()},toast,save,esc,introOf,shortSv,recommend:typeof recommend==='function'?recommend:null,closeSheet};
 window.dispatchEvent(new Event('expo-ready'));
 })();

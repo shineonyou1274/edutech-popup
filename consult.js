@@ -70,7 +70,7 @@ const st=document.createElement('style');st.textContent=css;document.head.append
 const ov=document.createElement('div');ov.id='kxOv';ov.innerHTML='<div id="kxSh"></div>';document.body.appendChild(ov);
 ov.addEventListener('click',e=>{if(e.target===ov)closeForm()});
 const ban=document.createElement('div');ban.id='kxBan';document.body.appendChild(ban);
-ban.onclick=()=>{ban.classList.remove('on');E().go&&E().go('home');setTimeout(()=>{const h=$('#consultHome');h&&h.scrollIntoView({behavior:'smooth',block:'center'})},80)};
+ban.onclick=()=>{ban.classList.remove('on');E().go&&E().go('home');setTimeout(()=>{E().fold&&E().fold('consult',true);const h=$('#consultHome');h&&h.scrollIntoView({behavior:'smooth',block:'center'})},80)};
 
 /* ---------- 내 요청(실시간) ---------- */
 let mine=[],unsub=null,seen={};
@@ -152,7 +152,7 @@ function openForm(kind,cid){
     try{await X.consults.add({kind,day,cid:F.cid,company:c?c.company:'',service:c?c.service:'',want:F.want,topics:F.topics,memo,name,level:me.level||'',lid:me.uid||''});
       if(!me.name&&E().me){E().me.name=name;E().save&&E().save()}
       closeForm();toast('요청을 보냈어요. 확정되면 알려 드려요');E().closeSheet&&E().closeSheet();E().go&&E().go('home');
-      setTimeout(()=>{const h=$('#consultHome');h&&h.scrollIntoView({behavior:'smooth',block:'center'})},300)}
+      setTimeout(()=>{E().fold&&E().fold('consult',true);const h=$('#consultHome');h&&h.scrollIntoView({behavior:'smooth',block:'center'})},300)}
     catch(e){$('#kxOk').disabled=false;toast('보내지 못했어요. 연결을 확인해 주세요')}};
   ov.classList.add('on');$('#kxSh').scrollTop=0}
 

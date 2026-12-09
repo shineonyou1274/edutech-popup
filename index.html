@@ -561,34 +561,168 @@ td.n{font:700 12.5px var(--mono);text-align:right}
 .arow select{max-width:100%}
 .adm .test-badge{display:none}
 @media(max-width:600px){.kpi{grid-template-columns:repeat(2,1fr)}}
+
+/* ===== 가게 앞(홈) 재구성 ===== */
+.st-head{background:transparent}
+.st-sign{background:#fff;margin:10px 14px 0;border-radius:16px 16px 0 0;border:2px solid var(--navy,#2B3566);border-bottom:0;padding:11px 14px 9px;display:flex;justify-content:center;align-items:center;position:relative;z-index:2}
+.st-sign img{height:38px;width:auto;display:block}
+.st-awn{margin:0 6px;height:30px;position:relative;z-index:1;background:repeating-linear-gradient(90deg,var(--coral) 0 26px,#fff 26px 52px);border-radius:0 0 10px 10px;border:2px solid var(--navy,#2B3566);border-top:0;box-shadow:0 5px 0 rgba(43,53,102,.14);-webkit-mask:radial-gradient(circle 13px at 13px 100%,#0000 98%,#000) -13px 0/26px 100%;mask:radial-gradient(circle 13px at 13px 100%,#0000 98%,#000) -13px 0/26px 100%}
+.st-awn{-webkit-mask:none;mask:none;border-radius:0 0 4px 4px;height:22px}
+.st-awn::after{content:"";position:absolute;left:-2px;right:-2px;top:100%;height:13px;background:radial-gradient(circle at 13px 0,var(--coral) 11px,var(--navy,#2B3566) 11.5px 12.5px,#0000 13px) 0 0/52px 13px,radial-gradient(circle at 13px 0,#fff 11px,var(--navy,#2B3566) 11.5px 12.5px,#0000 13px) 26px 0/52px 13px}
+.st-title{padding:22px 18px 4px;text-align:center}
+.st-title .k{font:700 11px var(--mono);letter-spacing:2.5px;color:var(--coral2);display:flex;justify-content:center;align-items:center;gap:8px}
+.st-title .open{font:800 10px var(--mono);letter-spacing:1px;background:var(--coral);color:#fff;border-radius:6px;padding:3px 7px;transform:rotate(-4deg);display:inline-block}
+.st-title h1{margin:7px 0 5px;font-size:23px;line-height:1.25;font-weight:800;letter-spacing:-.8px;color:var(--ink);word-break:keep-all}
+.st-title h1 em{font-style:normal;color:var(--coral2)}
+.st-title .m{font-size:12px;color:#6b7190;font-weight:600;word-break:keep-all}
+#app .days{padding:8px 14px 4px;gap:8px}
+#app .days .day{padding:7px 10px!important;border-radius:12px!important;text-align:center}
+#app .days .day .d{font-size:16px!important}
+#app .days .day .w{display:none}
+.st-win{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:8px 14px 0}
+.st-tile{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;height:clamp(96px,15.5vh,132px);border-radius:20px;padding:12px 13px;color:#fff;overflow:hidden;box-shadow:0 5px 0 rgba(43,53,102,.16);word-break:keep-all}
+.st-tile .t{font-weight:800;font-size:18.5px;letter-spacing:-.6px;line-height:1.15}
+.st-tile .s{font-size:12px;font-weight:600;opacity:.92;margin-top:3px}
+.st-tile.a{background:var(--navy,#2B3566)}.st-tile.b{background:var(--teal)}.st-tile.c{background:var(--coral)}.st-tile.d{background:#fff;color:var(--ink);border:2px solid var(--navy,#2B3566)}
+.st-tile.d .s{color:#6b7190;opacity:1}
+.st-tile:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(43,53,102,.16)}
+.gl{position:absolute;right:11px;top:11px;display:block}
+.gl.map{width:44px;height:36px;display:grid;grid-template-columns:repeat(3,1fr);gap:3px}.gl.map b{background:rgba(255,255,255,.28);border-radius:3px}.gl.map b:nth-child(2),.gl.map b:nth-child(6){background:var(--coral)}
+.gl.chips{width:52px;display:flex;flex-wrap:wrap;gap:3px;justify-content:flex-end}.gl.chips b{height:11px;border-radius:99px;background:rgba(255,255,255,.35)}.gl.chips b:nth-child(1){width:30px;background:#fff}.gl.chips b:nth-child(2){width:18px}.gl.chips b:nth-child(3){width:40px}
+.gl.can{width:24px;height:36px;border-radius:6px;background:linear-gradient(90deg,rgba(255,255,255,.55) 0 22%,rgba(255,255,255,.25) 22%);box-shadow:inset 0 5px 0 rgba(255,255,255,.75),inset 0 -4px 0 rgba(0,0,0,.12)}
+.gl.talk{width:44px;height:34px}.gl.talk b{position:absolute;border-radius:9px 9px 9px 2px;background:var(--coral);width:28px;height:19px;left:0;top:0}.gl.talk b:nth-child(2){left:auto;right:0;top:14px;background:var(--teal);border-radius:9px 9px 2px 9px}
+.st-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 14px 0}
+#app .st-pill{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;margin:0;width:100%;padding:10px 13px;border-radius:16px;background:#fff;color:var(--ink);border:2px solid var(--coral);box-shadow:none;min-height:0}
+#app .st-pill.t{border-color:var(--teal)}
+#app .st-pill b{font-size:14.5px;font-weight:800;letter-spacing:-.4px;color:var(--ink)}
+#app .st-pill span{font-size:11.5px;color:#6b7190;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.st-drawers{display:flex;gap:6px;padding:10px 14px 0}
+.st-drawers button{flex:1;padding:9px 4px;border-radius:12px;background:#efe9db;color:#4b5380;font-weight:800;font-size:12.5px}
+.st-drawers button.on{background:var(--ink);color:#fff}
+.fold{display:none;padding-top:10px}.fold.open{display:block}
+.st-none{font-size:13px;color:#6b7190;padding:6px 18px}
+.st-foot{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 6px;font-size:10.5px;color:#9a9fb5}
+.st-foot .snd{font-size:11px;padding:5px 10px}
+/* ===== 도입 인트로 ===== */
+#intro{position:fixed;inset:0;z-index:200;background:var(--cream,#FAF5EA);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;transition:transform .55s cubic-bezier(.7,0,.3,1)}
+#intro.up{transform:translateY(-102%)}
+#intro .ishop{width:min(84vw,340px);position:relative}
+#intro .sg{background:#fff;border:2.5px solid var(--navy,#2B3566);border-bottom:0;border-radius:18px 18px 0 0;padding:14px;display:flex;justify-content:center;transform:translateY(-140%);animation:inDrop .55s .1s cubic-bezier(.3,1.5,.5,1) forwards}
+#intro .sg img{height:40px}
+#intro .aw{height:26px;margin:0 -10px;background:repeating-linear-gradient(90deg,var(--coral) 0 26px,#fff 26px 52px);border:2.5px solid var(--navy,#2B3566);border-radius:0 0 4px 4px;transform-origin:top;transform:scaleY(0);animation:inRoll .35s .55s ease-out forwards;position:relative}
+#intro .aw::after{content:"";position:absolute;left:-2.5px;right:-2.5px;top:100%;height:13px;background:radial-gradient(circle at 13px 0,var(--coral) 11px,var(--navy,#2B3566) 11.5px 12.5px,#0000 13px) 0 0/52px 13px,radial-gradient(circle at 13px 0,#fff 11px,var(--navy,#2B3566) 11.5px 12.5px,#0000 13px) 26px 0/52px 13px}
+#intro .ibd{border:2.5px solid var(--navy,#2B3566);border-top:0;margin-top:0;padding:34px 14px 22px;text-align:center;background:#fffdf8;border-radius:0 0 18px 18px;opacity:0;animation:inFade .3s .8s forwards}
+#intro .k{font:700 11px var(--mono);letter-spacing:3px;color:var(--coral2)}
+#intro .nm{font-weight:800;font-size:31px;line-height:1.15;letter-spacing:-1.2px;color:var(--ink);margin:8px 0 6px}
+#intro .nm span{display:inline-block;opacity:0;transform:translateY(14px) scale(.8);animation:inPop .32s cubic-bezier(.3,1.6,.5,1) forwards}
+#intro .nm em{font-style:normal;color:var(--coral2)}
+#intro .ev{font-size:12.5px;font-weight:700;color:#6b7190;opacity:0;animation:inFade .3s 1.7s forwards}
+#intro .op{display:inline-block;margin-top:14px;font:800 13px var(--mono);letter-spacing:2px;background:var(--coral);color:#fff;border-radius:8px;padding:6px 14px;transform-origin:50% -40%;transform:rotate(-70deg);opacity:0;animation:inSwing .9s 1.75s cubic-bezier(.3,1.4,.5,1) forwards}
+#intro .cd{position:absolute;top:-30px;width:22px;height:22px;border-radius:50%;background:repeating-linear-gradient(45deg,var(--c) 0 4px,#fff 4px 8px);animation:inFall 1.5s var(--d) cubic-bezier(.4,0,.8,.6) forwards;opacity:.9}
+#intro .skip{position:absolute;bottom:26px;font-size:12px;color:#9a9fb5;font-weight:700}
+@keyframes inDrop{to{transform:none}}@keyframes inRoll{to{transform:none}}@keyframes inFade{to{opacity:1}}
+@keyframes inPop{to{opacity:1;transform:none}}@keyframes inSwing{to{opacity:1;transform:rotate(-4deg)}}
+@keyframes inFall{to{transform:translateY(110vh) rotate(260deg)}}
+@media (prefers-reduced-motion:reduce){#intro *{animation-duration:.01s!important;animation-delay:0s!important}}
+
+/* ===== 한눈 지도: 다꾸 지도 느낌(남색 판 · 점선 길 · 종이 카드 · 방문 도장) ===== */
+#app .gmap{background:#232B55;border:0;border-radius:20px;padding:10px 9px 9px;box-shadow:0 6px 0 rgba(20,28,60,.25);position:relative;overflow:hidden;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:22px 22px}
+#app .gmap::before{content:"";position:absolute;inset:5px;border:1.5px dashed rgba(255,255,255,.16);border-radius:16px;pointer-events:none}
+#app .gmap .ghead{color:#aeb6dc;margin:2px 6px 7px;position:relative}
+#app .gmap .ghead b{color:#fff;font:700 17px var(--hand);letter-spacing:.3px}
+#app .gB{background:rgba(229,123,115,.13);border:1.5px dashed rgba(240,160,152,.75);position:relative;gap:4px;padding:6px 5px 5px;margin:0 2px 8px}
+#app .gA{column-gap:4px;margin:0 2px}
+#app .gA .road{grid-row:1/-1;justify-self:center;width:7px;border-radius:4px;background:#2E3870;position:relative}
+#app .gA .road::after{content:"";position:absolute;left:50%;top:6px;bottom:6px;border-left:1.5px dashed rgba(255,255,255,.3)}
+#app .gc{background:#FBF4E4;border:0;border-left:0;border-radius:5px 7px 6px 8px;box-shadow:0 2px 0 rgba(0,0,0,.28);padding:2px 5px 1px 7px;color:#252C52;transform:rotate(var(--rot,0deg))}
+#app .gc::before{content:"";position:absolute;left:0;top:3px;bottom:3px;width:3px;border-radius:2px;background:var(--tc,var(--teal))}
+#app .gc .tp{position:absolute;left:50%;top:-3px;width:18px;height:6px;margin-left:-9px;background:rgba(214,190,120,.9);transform:rotate(-2deg);border-radius:1px}
+#app .gc .k{color:#8a8fa8}
+#app .gc.cons{background:#FFF3F0;align-items:center;padding:4px 2px 3px}
+#app .gc.cons::before{display:none}
+#app .gc.cons .k{color:#c85a51}
+#app .gc.soon{background:rgba(251,244,228,.5);box-shadow:none}
+#app .gc.st{background:#FBF4E4}
+#app .gc.st::after{display:none}
+#app .gc .vs{position:absolute;right:1px;top:50%;width:27px;height:27px;margin-top:-14px;border-radius:50%;border:1.5px dashed #d9635a;color:#d9635a;font:700 11px var(--hand);font-style:normal;display:grid;place-items:center;transform:rotate(-14deg);background:rgba(255,240,236,.82);line-height:1}
+#app .gc.cons .vs{right:-2px;top:-4px;margin-top:0;width:22px;height:22px;font-size:9.5px}
+#app .gc.rt{box-shadow:0 0 0 2px var(--coral),0 2px 0 rgba(0,0,0,.28)}
+#app .gfac{color:#aeb6dc;border-color:rgba(255,255,255,.28);background:transparent;font:700 12px var(--hand)}
+#app .gfac.door{background:rgba(63,169,168,.2);border-color:#6cc7c5;color:#bfeeed}
+.gnote{font:700 13px var(--hand);color:#aeb6dc;align-self:center;justify-self:center;text-align:center;line-height:1.15;transform:rotate(-3deg);pointer-events:none}
+.gnote.c{color:#f3aaa3}
+.gprog{display:flex;align-items:center;gap:8px;margin:9px 2px 0;padding:8px 10px;border-radius:13px;background:#1B2247;border:1.5px solid rgba(255,255,255,.14);color:#dfe4fa;font-size:12px;font-weight:700;position:relative}
+.gprog b{font:700 15px var(--mono);color:#f3aaa3}
+.gprog .bar{flex:1;height:6px;border-radius:9px;background:rgba(255,255,255,.14);overflow:hidden}.gprog .bar i{display:block;height:100%;background:var(--coral);border-radius:9px}
+.gprog button{font-size:11.5px;font-weight:800;color:#232B55;background:#FBF4E4;border-radius:999px;padding:5px 10px;white-space:nowrap}
+
+#intro .how{animation:inFade .35s both}
+#intro .how ol{list-style:none;margin:12px 0 10px;padding:0;text-align:left;display:grid;gap:8px}
+#intro .how li{display:flex;align-items:center;gap:10px;font-size:14.5px;font-weight:700;color:var(--ink);word-break:keep-all;line-height:1.3}
+#intro .how li b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--navy,#2B3566);color:#fff;font:700 13px var(--mono);display:grid;place-items:center}
+#intro .how em{font-style:normal;color:var(--coral2);font-weight:800}
+#intro .how .ex{font-size:12.5px;color:#6b7190;font-weight:700;margin-bottom:14px}
+#intro #introGo{width:100%;padding:13px;border-radius:14px;background:var(--coral);color:#fff;font-weight:800;font-size:16px;box-shadow:0 4px 0 rgba(160,70,62,.5)}
+#intro .ibd{padding:26px 16px 20px}
+[hidden]{display:none!important}
+
+.test-badge{display:none!important}
+.st-head.mini .st-sign{margin-top:6px;padding:6px 12px;border-radius:12px;border-bottom:2px solid var(--navy,#2B3566)}
+.st-head.mini .st-sign img{height:26px}
+.st-head.mini .st-awn{display:none}
+.st-head.mini+.days{padding-top:6px!important}
+
+.st-head.mini .st-sign img{height:30px}
+#app .gc{line-height:1.04}
+#app .gc .k{font-size:8px;line-height:1.1}
+#app .gc .s{font-size:10.3px;line-height:1.08}
 </style>
 </head>
 <body>
 <div class="test-badge">TEST · 시안</div>
+<div id="intro"><div class="ishop"><div class="sg"><img src="assets/gne_logo_4.jpg" alt="경상남도교육청"></div><div class="aw"></div>
+<div class="ibd"><div id="introA"><div class="k">EDUTECH CANDY STORE</div><div class="nm" id="introNm"></div><div class="ev">2026 경남 에듀테크 시연 및 설명회 · 12.14~15</div><div class="op">OPEN</div></div>
+<div id="introB" class="how" hidden><div class="k">이렇게 즐겨요</div>
+<ol><li><b>1</b><span>부스 QR을 찍으면 <em>캔디 스티커</em></span></li><li><b>2</b><span>10초 <em>체험 쪽지</em>를 남기면 캔디 하나 더</span></li><li><b>3</b><span>캔디 5개마다 <em>자판기</em> 한 번</span></li><li><b>4</b><span>나가기 전 <em>설문</em>하면 경품 추첨</span></li></ol>
+<div class="ex">더 묻고 싶은 업체는 <em>1:1 상담 예약</em></div><button id="introGo">시작하기</button></div></div></div><div class="skip" id="introSkip">화면을 누르면 바로 넘어가요</div></div>
+<script>(function(){var el=document.getElementById('intro');var skip=/[?&]s=|[?&]nointro/.test(location.search)||location.hash==='#admin';try{if(sessionStorage.getItem('expo26_intro'))skip=true}catch(e){}
+if(skip){el.remove();return}try{sessionStorage.setItem('expo26_intro','1')}catch(e){}
+var first=true;try{first=!localStorage.getItem('expo26_seen')}catch(e){}
+var t=['에듀테크','캔디 스토어'],nm=document.getElementById('introNm'),n=0;nm.innerHTML=t.map(function(l,li){return (li?'<br>':'')+(li?'<em>':'')+l.split('').map(function(ch){return ch===' '?' ':'<span style="animation-delay:'+(0.95+(n++)*0.07)+'s">'+ch+'</span>'}).join('')+(li?'</em>':'')}).join('');
+['#D97C73','#3FA9A8','#2B3566','#7DB84A','#D97C73','#3FA9A8'].forEach(function(c,i){var d=document.createElement('i');d.className='cd';d.style.cssText='--c:'+c+';--d:'+(1.2+i*0.13)+'s;left:'+(8+i*16)+'%';el.appendChild(d)});
+var stage=0,done=false,close=function(){if(done)return;done=true;try{localStorage.setItem('expo26_seen','1')}catch(e){}el.classList.add('up');setTimeout(function(){el.remove()},650)};
+var how=function(){if(stage)return;stage=1;document.getElementById('introA').hidden=true;document.getElementById('introB').hidden=false;document.getElementById('introSkip').style.display='none'};
+var next=function(){if(first&&!stage)how();else if(!first)close()};
+el.addEventListener('click',function(e){if(e.target.id==='introGo')close();else next()});setTimeout(next,first?3000:2700)})();</script>
 <div class="wrap" id="app">
-  <header>
-    <div class="logo-band">
-      <img id="logo" src="assets/gne_logo_4.jpg" alt="경상남도교육청">
-      <div style="display:flex;align-items:center"><div class="logo-src">로고 출처:<br>경상남도교육청</div><button class="snd" id="sndBtn">효과음 끔</button></div>
-    </div>
-    <div class="awning"></div>
-    <div class="hero">
-      <div class="kick">EDUTECH CANDY POP-UP</div>
-      <h1 class="ev-title">2026 경남<br><em>에듀테크 시연</em> 및 설명회</h1>
-      <div class="slogan">아이(AI)의 미래를 여는 경남교육</div>
-      <div class="meta"><span>12.14(월)~15(화) 10:00~17:00</span><span>창원컨벤션센터 제3전시장</span></div>
-      <div class="welcome">오늘, 서로 반가운 에듀테크 팝업</div>
-      <div class="hero-candy"><span class="candy big" style="--c:var(--coral)"><b></b></span></div>
+  <header class="st-head">
+    <div class="st-sign"><img id="logo" src="assets/gne_logo_4.jpg" alt="경상남도교육청"></div>
+    <div class="st-awn"></div>
+    <div class="hero st-title">
+      <div class="k">EDUTECH CANDY STORE<span class="open">OPEN</span></div>
+      <h1>2026 경남 <em>에듀테크 시연</em> 및 설명회</h1>
+      <div class="m">12.14(월)~15(화) 10:00~17:00 · 창원컨벤션센터 제3전시장</div>
     </div>
   </header>
   <nav class="days" id="days"></nav>
 
-  <!-- 홈 -->
+  <!-- 홈: 가게 진열창. 한 화면에 큰 버튼 4개, 나머지는 서랍 속 -->
   <section id="v-home">
-    <div class="sec"><button class="quiz-cta" id="quizCta"><div><div class="q">나는 어디로 가지?</div><div class="s" id="quizCtaSub">질문 5개 · 나에게 맞는 팝업 코스</div></div><span class="go">시작</span></button></div>
-    <div id="chatEntry"></div>
-    <div class="h2">내 캔디 <small id="jarHint"></small></div>
-    <div class="sec"><div class="card"><div class="card-b">
+    <div class="st-win">
+      <button class="st-tile a" id="tlMap"><i class="gl map"><b></b><b></b><b></b><b></b><b></b><b></b></i><span class="t">부스 지도</span><span class="s">28곳 + 상담 6곳 한눈에</span></button>
+      <button class="st-tile b" id="tlPick"><i class="gl chips"><b></b><b></b><b></b></i><span class="t">키워드로 찾기</span><span class="s">고르기만 하면 돼요</span></button>
+      <button class="st-tile c" id="tlVend"><i class="gl can"></i><span class="t">캔디 자판기</span><span class="s" id="tlCandy">캔디 0개 · 코인 0개</span></button>
+      <button class="st-tile d" id="tlCons"><i class="gl talk"><b></b><b></b></i><span class="t">1:1 상담 예약</span><span class="s">상담 코너 B-1~B-6</span></button>
+    </div>
+    <div class="st-row">
+      <button class="quiz-cta st-pill" id="quizCta"><b class="q">나는 어디로 가지?</b><span class="s" id="quizCtaSub">질문 5개 추천 코스</span></button>
+      <button class="survey-strip st-pill t" id="surveyStrip"><b>설문 1분 → 추첨</b><span id="surveyStripSub">나가기 전에 꼭!</span><span class="ok hide" id="surveyStripOk">GO</span></button>
+    </div>
+    <div class="st-drawers"><button data-fold="jar">내 캔디 병</button><button data-fold="shelf">받은 스티커</button><button data-fold="course" id="drCourse">내 코스</button></div>
+    <div id="chatEntry" class="hide"></div>
+
+    <div class="fold" data-f="jar">
+      <div class="sec"><div class="card"><div class="card-b">
       <div class="jarrow">
         <div class="jar"><div class="lid"></div><div class="neck"></div><div class="glass" id="jarGlass"></div></div>
         <div class="jinfo">
@@ -596,24 +730,19 @@ td.n{font:700 12.5px var(--mono);text-align:right}
           <div class="bigcnt" id="dayCnt">0<small> 개</small></div>
           <div class="coinrow" id="coinRow"></div>
           <div class="hint" id="coinHint">캔디 5개 = 자판기 코인 1개</div>
+          <small id="jarHint"></small>
         </div>
       </div>
       <div class="pills" id="pills"></div>
-    </div></div>
-    <button class="survey-strip" id="surveyStrip"><div><b>설문 1분 → 스페셜 캔</b><br><span id="surveyStripSub">나가기 전에 꼭! 경품 추첨에 응모돼요</span></div><span class="ok" id="surveyStripOk">GO</span></button>
+      </div></div></div>
     </div>
-
-    <div id="courseWrap"><div class="h2">나의 추천 코스</div><div class="sec" id="courseBox"></div></div>
-
-    <div class="h2">상담 코너 <small>B-1 ~ B-6</small></div>
-    <div class="sec"><div class="corner"><div class="awning coral sm"></div><div class="in">
-      <div class="t">궁금한 건 1:1로 편하게</div>
-      <div class="cshelf" id="homeCons"></div>
-    </div></div></div>
-    <div id="consultHome"></div>
-
-    <div class="h2">오늘 받은 캔디 스티커</div>
-    <div class="shelf" id="shelf"></div>
+    <div class="fold" data-f="course"><div id="courseWrap"><div class="sec" id="courseBox"></div></div><div class="sec st-none" id="courseNone">아직 코스가 없어요. '나는 어디로 가지?'나 '키워드로 찾기'에서 만들 수 있어요.</div></div>
+    <div class="fold" data-f="consult">
+      <div class="hide"><div class="sec"><div class="cshelf" id="homeCons"></div></div></div>
+      <div id="consultHome"></div>
+    </div>
+    <div class="fold" data-f="shelf"><div class="shelf" id="shelf"></div></div>
+    <div class="st-foot"><span>로고 출처: 경상남도교육청</span><button class="snd" id="howBtn">이용 방법</button><button class="snd" id="sndBtn">효과음 끔</button></div>
   </section>
 
   <!-- 지도 -->
@@ -686,13 +815,13 @@ td.n{font:700 12.5px var(--mono);text-align:right}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="data.js?v=12092334"></script>
-<script src="intro.js?v=12092334"></script>
-<script src="sync.js?v=12092334"></script>
-<script src="app.js?v=12092334"></script>
-<script src="admin.js?v=12092334"></script>
-<script src="consult.js?v=12092334"></script>
-<script src="chat.js?v=12092334"></script>
-<script src="pick.js?v=12092334"></script>
+<script src="data.js?v=12092344"></script>
+<script src="intro.js?v=12092344"></script>
+<script src="sync.js?v=12092344"></script>
+<script src="app.js?v=12092344"></script>
+<script src="admin.js?v=12092344"></script>
+<script src="consult.js?v=12092344"></script>
+<script src="chat.js?v=12092344"></script>
+<script src="pick.js?v=12092344"></script>
 </body>
 </html>
