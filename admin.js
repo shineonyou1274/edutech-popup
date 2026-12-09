@@ -216,7 +216,7 @@ function qr(){
     const codes=[...Array.from({length:28},(_,i)=>'A-'+(i+1)),...Array.from({length:6},(_,i)=>'B-'+(i+1))];
     $('#qrGrid').innerHTML=codes.map(c=>{const q=qrcode(0,'M');q.addData(b+'?s='+c+'.'+S.stampTok(c));q.make();
       return `<div class="qrc"><div class="qk">${c}</div>${q.createSvgTag({cellSize:4,margin:2,scalable:true})}<div class="qt">캔디 스티커 받기</div><div class="qn">코드 ${S.stampTok(c)}</div></div>`}).join('')};
-  const go=()=>{if(window.qrcode)return make();const s=document.createElement('script');s.src='qr.js';s.onload=make;s.onerror=()=>toast('QR 도구를 못 불러왔어요');document.head.appendChild(s)};
+  const go=()=>{if(window.qrcode)return make();const s=document.createElement('script');s.src='qr.js?v=1';s.onload=make;s.onerror=()=>toast('QR 도구를 못 불러왔어요');document.head.appendChild(s)};
   $('#qrMake').onclick=go;$('#qrPrint').onclick=()=>{document.body.classList.add('qrprint');window.print();setTimeout(()=>document.body.classList.remove('qrprint'),500)};go();
 }
 
