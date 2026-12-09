@@ -609,7 +609,6 @@ window.EXPO_BASE = {
  "config": {
   "stampsPerSpin": 5,
   "surveyUrl": "",
-  "adminPw": "0000",
   "prizes": [
    {
     "name": "커피 쿠폰",
@@ -1074,7 +1073,7 @@ window.Store = (function(){
     return {
       stampsPerSpin:o.stampsPerSpin??base.config.stampsPerSpin,
       surveyUrl:o.surveyUrl??base.config.surveyUrl,
-      adminPw:o.adminPw??base.config.adminPw,
+      staffPin:o.staffPin??'1214',                 /* 경품 수령 확인 번호(운영실에서 변경) */
       prizes:o.prizes??clone(base.config.prizes),
       assign:o.assign??clone(base.assign),
       extraCompanies:o.extraCompanies??[],

@@ -227,7 +227,7 @@ function event(){
   const sp={};S.log().filter(e=>e.type==='spin').forEach(e=>sp[e.prize]=(sp[e.prize]||0)+1);
   body(`<div class="panel"><div class="ph"><span>이벤트 (자판기 / 룰렛)</span><span>경품은 운영실 값</span></div><div class="pb">
   <div class="fld"><label>모양</label><select id="evStyle"><option value="gacha" ${C.eventStyle==='gacha'?'selected':''}>캔디 자판기</option><option value="roulette" ${C.eventStyle==='roulette'?'selected':''}>이벤트 룰렛</option></select></div>
-  <div class="arow"><div class="fld" style="flex:1"><label>캔디 몇 개 = 코인 1개</label><input id="nSpin" type="number" min="1" value="${C.stampsPerSpin}"></div>
+  <div class="arow"><div class="fld" style="flex:1"><label>캔디 몇 개 = 코인 1개</label><input id="nSpin" type="number" min="1" value="${C.stampsPerSpin}"></div><div class="fld" style="flex:1"><label>경품 수령 확인 번호(운영진만)</label><input id="stPin" inputmode="numeric" value="${esc(C.staffPin)}"></div>
   <div class="fld" style="flex:1"><label>상담 코너 반짝이 캔디 = 캔디 몇 개 몫</label><input id="cw" type="number" min="1" value="${C.consultWeight}"></div></div>
   <div class="sub">경품 (확률 = 가중치 비율)</div>
   ${pz.map((p,i)=>`<div class="arow" style="margin-top:6px"><input data-i="${i}" data-k="name" value="${esc(p.name)}" style="flex:1;padding:7px;border:1.5px solid var(--line);border-radius:8px"><input data-i="${i}" data-k="weight" type="number" min="0" value="${p.weight}" style="width:64px;padding:7px;border:1.5px solid var(--line);border-radius:8px">
@@ -237,7 +237,7 @@ function event(){
   $$('#adBody [data-k]').forEach(x=>x.onchange=()=>{const p=pz[x.dataset.i];p[x.dataset.k]=x.dataset.k==='weight'?+x.value:x.value;if(x.dataset.k==='color')renderRoom()});
   $$('#adBody [data-del]').forEach(x=>x.onclick=()=>{if(pz.length<=2)return toast('경품은 2개 이상');pz.splice(+x.dataset.del,1);renderRoom()});
   $('#pzAdd').onclick=()=>{pz.push({name:'새 경품',weight:1,color:'#3FA9A8'});renderRoom()};
-  $('#evSave').onclick=()=>{S.saveConfig({prizes:pz,eventStyle:$('#evStyle').value,stampsPerSpin:Math.max(1,+$('#nSpin').value||5),consultWeight:Math.max(1,+$('#cw').value||1)});toast('저장했어요')};
+  $('#evSave').onclick=()=>{S.saveConfig({prizes:pz,eventStyle:$('#evStyle').value,stampsPerSpin:Math.max(1,+$('#nSpin').value||5),consultWeight:Math.max(1,+$('#cw').value||1),staffPin:($('#stPin').value||'1214').trim()});toast('저장했어요')};
 }
 
 /* ---- 추첨 ---- */

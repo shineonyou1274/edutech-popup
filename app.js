@@ -357,8 +357,13 @@ function renderGacha(){
     $('#wheel').innerHTML=pz.map((p,i)=>`<div class="wl" style="transform:rotate(${i*seg+seg/2-90}deg)">${esc(p.name)}</div>`).join('')}
   $('#spinBtn').disabled=!ck||busy;
   $('#spinBtn').textContent=ck?'룰렛 돌리기':need;
-  const h=me.spins.slice().reverse().map(s=>`<div class="hi"><span>${new Date(s.t).toTimeString().slice(0,5)} · ${s.style==='roulette'?'룰렛':'자판기'}</span><b>${esc(s.prize)}</b></div>`).join('');
+  /* 경품 수령: 운영진이 확인 번호를 눌러 '받음' 처리(같은 화면 두 번 못 쓰게) */
+  const noGift=s=>s.prize==='한 번 더!';
+  const h=me.spins.slice().reverse().map(s=>`<div class="hi"><span>${new Date(s.t).toTimeString().slice(0,5)} · ${s.style==='roulette'?'룰렛':'자판기'}</span><b>${esc(s.prize)}</b>${noGift(s)?'':(s.given?`<em class="gv ok">받음 ${new Date(s.given).toTimeString().slice(0,5)}</em>`:`<button class="gv" data-give="${s.t}">운영진 확인</button>`)}</div>`).join('');
   $('#hist').innerHTML=h;$('#myHist').innerHTML=h||`<div class="hi"><span>아직 뽑은 기록이 없어요</span></div>`;
+  $$('[data-give]').forEach(b=>b.onclick=()=>{const pin=prompt('운영진 확인 번호를 입력해 주세요 (운영진이 눌러요)');if(pin==null)return;
+    if(String(pin).trim()!==String(cfg().staffPin)){toast('확인 번호가 달라요');return}
+    const s=me.spins.find(x=>String(x.t)===b.dataset.give);if(!s)return;s.given=Date.now();save();S.addLog({type:'given',uid:me.uid,day,prize:s.prize});toast('수령 확인 완료');renderGacha()});
   renderSpecial();
 }
 function pickPrize(){const pz=cfg().prizes,tot=pz.reduce((a,p)=>a+(+p.weight||0),0);let r=Math.random()*tot;for(let i=0;i<pz.length;i++){r-=(+pz[i].weight||0);if(r<0)return i}return pz.length-1}
