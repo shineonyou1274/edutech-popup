@@ -531,7 +531,7 @@ function recommend(a){
 function hello(){
   const h=$('#hello');let lv=me.level;
   h.innerHTML=`<div class="awning"></div><div class="sh">
-    <div class="zone">WELCOME · 캔디 팝업</div>
+    <div class="zone">WELCOME · 팝업스토어</div>
     <div class="dsv" style="font-size:25px">오늘, 서로 반가운<br>에듀테크 팝업</div>
     <div class="small">부스에서 캔디 스티커를 모으면 ${cfg().eventStyle==='roulette'?'룰렛을 돌릴':'자판기에서 캔을 뽑을'} 수 있어요.</div>
     <div class="fld" style="margin-top:12px"><input class="inp" id="hName" maxlength="12" placeholder="이름 또는 닉네임 (선택)" value="${esc(me.name)}"></div>

@@ -34,7 +34,7 @@ function renderGate(){
 }
 const TABS=[['stats','통계'],['consult','상담 코너'],['reviews','체험 쪽지'],['survey','설문'],['leads','연락 희망'],['report','업체 리포트'],['assign','부스 배정'],['event','이벤트 설정'],['draw','추첨'],['qr','QR 인쇄'],['test','테스트']];
 function renderRoom(){
-  root.innerHTML=`<div class="ad"><div class="adtop"><div><div class="lbl" style="color:#cdd3ee">EDUTECH CANDY POP-UP · STAFF</div><h1>운영실</h1></div>
+  root.innerHTML=`<div class="ad"><div class="adtop"><div><div class="lbl" style="color:#cdd3ee">EDUTECH POP-UP STORE · STAFF</div><h1>운영실</h1></div>
   <div class="arow"><button class="abtn t" id="adRe">새로고침</button><button class="abtn o" id="adOut">잠그기</button><button class="abtn o" id="adX">앱으로</button></div></div>
   <div class="adtabs">${TABS.map(([k,l])=>`<button data-t="${k}" class="${k===tab?'on':''}">${l}</button>`).join('')}</div><div id="adBody"></div></div>`;
   $('#adX').onclick=closeAdmin;$('#adOut').onclick=async()=>{window.ExpoConsult&&ExpoConsult.resetAdmin();await SY().adminLogout();renderGate()};

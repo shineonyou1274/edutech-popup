@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#FBF6EC">
-<title>에듀테크 캔디 팝업 · 2026 경남 에듀테크 시연 및 설명회</title>
+<title>에듀테크 팝업스토어 · 2026 경남 에듀테크 시연 및 설명회</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gaegu:wght@400;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -676,19 +676,41 @@ td.n{font:700 12.5px var(--mono);text-align:right}
 #app .gc{line-height:1.04}
 #app .gc .k{font-size:8px;line-height:1.1}
 #app .gc .s{font-size:10.3px;line-height:1.08}
+
+/* ===== 주최 크레딧: 작고 정갈하게(박스 없이, 로고 원본 그대로) ===== */
+.st-head .st-awn{margin:0;border:0;border-radius:0;height:14px;box-shadow:none;background:repeating-linear-gradient(90deg,var(--coral) 0 22px,#fff 22px 44px)}
+.st-head .st-awn::after{left:0;right:0;height:11px;background:radial-gradient(circle at 11px 0,var(--coral) 10.5px,#0000 11px) 0 0/44px 11px,radial-gradient(circle at 11px 0,#fff 10.5px,#0000 11px) 22px 0/44px 11px;filter:drop-shadow(0 2px 0 rgba(43,53,102,.10))}
+.st-credit{display:flex;align-items:center;gap:7px;padding:20px 18px 0}
+.st-credit .by{font:700 10px var(--mono);letter-spacing:1.5px;color:#9a9fb5}
+.st-credit img{height:17px;width:auto;display:block}
+.st-credit .when{margin-left:auto;font:700 10.5px var(--mono);letter-spacing:.2px;color:#7c84a3;white-space:nowrap}
+.st-title{padding:14px 18px 2px;text-align:left}
+.st-title .k{justify-content:flex-start}
+.st-title h1{font-size:34px;letter-spacing:-1.6px;margin:5px 0 4px;line-height:1.1}
+.st-title .m{font-size:12.5px}
+.st-head.mini .st-credit{padding-top:16px}
+.st-head.mini .st-awn{display:block;height:8px}.st-head.mini .st-awn::after{display:none}
+#intro .aw{margin:0;border-radius:14px 14px 0 0;border-bottom-width:2.5px}
+#intro .ibd{padding:36px 16px 22px}
+#intro .icr{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:16px;opacity:0;animation:inFade .4s 1.9s forwards}
+#intro .icr span{font:700 10px var(--mono);letter-spacing:1.5px;color:#9a9fb5}
+#intro .icr img{height:18px}
+
+.st-tile{height:clamp(96px,17.5vh,158px)}
 </style>
 </head>
 <body>
 <div class="test-badge">TEST · 시안</div>
-<div id="intro"><div class="ishop"><div class="sg"><img src="assets/gne_logo_4.jpg" alt="경상남도교육청"></div><div class="aw"></div>
-<div class="ibd"><div id="introA"><div class="k">EDUTECH CANDY STORE</div><div class="nm" id="introNm"></div><div class="ev">2026 경남 에듀테크 시연 및 설명회 · 12.14~15</div><div class="op">OPEN</div></div>
+<div id="intro"><div class="ishop"><div class="aw"></div>
+<div class="ibd"><div id="introA"><div class="k">EDUTECH POP-UP STORE</div><div class="nm" id="introNm"></div><div class="ev">2026 경남 에듀테크 시연 및 설명회</div><div class="op">OPEN</div></div>
 <div id="introB" class="how" hidden><div class="k">이렇게 즐겨요</div>
 <ol><li><b>1</b><span>부스 QR을 찍으면 <em>캔디 스티커</em></span></li><li><b>2</b><span>10초 <em>체험 쪽지</em>를 남기면 캔디 하나 더</span></li><li><b>3</b><span>캔디 5개마다 <em>자판기</em> 한 번</span></li><li><b>4</b><span>나가기 전 <em>설문</em>하면 경품 추첨</span></li></ol>
-<div class="ex">더 묻고 싶은 업체는 <em>1:1 상담 예약</em></div><button id="introGo">시작하기</button></div></div></div><div class="skip" id="introSkip">화면을 누르면 바로 넘어가요</div></div>
+<div class="ex">더 묻고 싶은 업체는 <em>1:1 상담 예약</em></div><button id="introGo">시작하기</button></div></div>
+<div class="icr"><span>주최</span><img src="assets/gne_logo.png" alt="경상남도교육청"></div></div><div class="skip" id="introSkip">화면을 누르면 바로 넘어가요</div></div>
 <script>(function(){var el=document.getElementById('intro');var skip=/[?&]s=|[?&]nointro/.test(location.search)||location.hash==='#admin';try{if(sessionStorage.getItem('expo26_intro'))skip=true}catch(e){}
 if(skip){el.remove();return}try{sessionStorage.setItem('expo26_intro','1')}catch(e){}
 var first=true;try{first=!localStorage.getItem('expo26_seen')}catch(e){}
-var t=['에듀테크','캔디 스토어'],nm=document.getElementById('introNm'),n=0;nm.innerHTML=t.map(function(l,li){return (li?'<br>':'')+(li?'<em>':'')+l.split('').map(function(ch){return ch===' '?' ':'<span style="animation-delay:'+(0.95+(n++)*0.07)+'s">'+ch+'</span>'}).join('')+(li?'</em>':'')}).join('');
+var t=['에듀테크','팝업스토어'],nm=document.getElementById('introNm'),n=0;nm.innerHTML=t.map(function(l,li){return (li?'<br>':'')+(li?'<em>':'')+l.split('').map(function(ch){return ch===' '?' ':'<span style="animation-delay:'+(0.95+(n++)*0.07)+'s">'+ch+'</span>'}).join('')+(li?'</em>':'')}).join('');
 ['#D97C73','#3FA9A8','#2B3566','#7DB84A','#D97C73','#3FA9A8'].forEach(function(c,i){var d=document.createElement('i');d.className='cd';d.style.cssText='--c:'+c+';--d:'+(1.2+i*0.13)+'s;left:'+(8+i*16)+'%';el.appendChild(d)});
 var stage=0,done=false,close=function(){if(done)return;done=true;try{localStorage.setItem('expo26_seen','1')}catch(e){}el.classList.add('up');setTimeout(function(){el.remove()},650)};
 var how=function(){if(stage)return;stage=1;document.getElementById('introA').hidden=true;document.getElementById('introB').hidden=false;document.getElementById('introSkip').style.display='none'};
@@ -696,12 +718,12 @@ var next=function(){if(first&&!stage)how();else if(!first)close()};
 el.addEventListener('click',function(e){if(e.target.id==='introGo')close();else next()});setTimeout(next,first?3000:2700)})();</script>
 <div class="wrap" id="app">
   <header class="st-head">
-    <div class="st-sign"><img id="logo" src="assets/gne_logo_4.jpg" alt="경상남도교육청"></div>
     <div class="st-awn"></div>
+    <div class="st-credit"><span class="by">주최</span><img id="logo" src="assets/gne_logo.png" alt="경상남도교육청"><span class="when">12.14(월)~15(화) · 창원컨벤션센터</span></div>
     <div class="hero st-title">
-      <div class="k">EDUTECH CANDY STORE<span class="open">OPEN</span></div>
-      <h1>2026 경남 <em>에듀테크 시연</em> 및 설명회</h1>
-      <div class="m">12.14(월)~15(화) 10:00~17:00 · 창원컨벤션센터 제3전시장</div>
+      <div class="k">EDUTECH POP-UP STORE<span class="open">OPEN</span></div>
+      <h1>에듀테크 <em>팝업스토어</em></h1>
+      <div class="m">2026 경남 에듀테크 시연 및 설명회 · 10:00~17:00 제3전시장</div>
     </div>
   </header>
   <nav class="days" id="days"></nav>
@@ -815,13 +837,13 @@ el.addEventListener('click',function(e){if(e.target.id==='introGo')close();else 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="data.js?v=12092344"></script>
-<script src="intro.js?v=12092344"></script>
-<script src="sync.js?v=12092344"></script>
-<script src="app.js?v=12092344"></script>
-<script src="admin.js?v=12092344"></script>
-<script src="consult.js?v=12092344"></script>
-<script src="chat.js?v=12092344"></script>
-<script src="pick.js?v=12092344"></script>
+<script src="data.js?v=12092347"></script>
+<script src="intro.js?v=12092347"></script>
+<script src="sync.js?v=12092347"></script>
+<script src="app.js?v=12092347"></script>
+<script src="admin.js?v=12092347"></script>
+<script src="consult.js?v=12092347"></script>
+<script src="chat.js?v=12092347"></script>
+<script src="pick.js?v=12092347"></script>
 </body>
 </html>
