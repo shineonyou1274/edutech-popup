@@ -38,14 +38,15 @@ function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clea
 
 /* ---------- 반짝 + 효과음(선택) ---------- */
 let AC=null;
-function beep(seq){if(!me.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();let t=AC.currentTime;
+const SND={get on(){try{return localStorage.getItem('expo26_sound')!=='0'}catch(e){return true}},set(v){try{localStorage.setItem('expo26_sound',v?'1':'0')}catch(e){}}};
+function beep(seq){if(!SND.on)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();let t=AC.currentTime;
   seq.forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d);t+=d*.8})}catch(e){}}
 function sparkle(x,y,n=18){x=x??innerWidth/2;y=y??innerHeight/2;
   for(let i=0;i<n;i++){const s=document.createElement('i');s.className='spark';const a=Math.random()*Math.PI*2,r=60+Math.random()*90;
     s.style.cssText=`left:${x}px;top:${y}px;background:${PAL[i%4]};--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r}px;border-radius:${i%3?'50%':'2px'}`;
     document.body.appendChild(s);setTimeout(()=>s.remove(),950)}}
-$('#sndBtn').onclick=()=>{me.sound=!me.sound;save();renderSnd();if(me.sound)beep([[660,.12],[880,.15]])};
-function renderSnd(){$('#sndBtn').classList.toggle('on',me.sound);$('#sndBtn').textContent=me.sound?'효과음 켬':'효과음 끔'}
+$('#sndBtn').onclick=()=>{SND.set(!SND.on);renderSnd();if(SND.on)beep([[660,.12],[880,.15]]);toast(SND.on?'효과음을 켰어요':'효과음을 껐어요')};
+function renderSnd(){$('#sndBtn').classList.toggle('off',!SND.on)}
 
 /* ---------- 계산 ---------- */
 const allStamps=()=>Object.keys(me.stamps).length;
@@ -120,7 +121,8 @@ $('#quizCta').onclick=()=>openQuiz();
 /* 홈 진열창 버튼과 서랍 */
 function fold(name,force){let opened=false;$$('#v-home .fold').forEach(f=>{const on=f.dataset.f===name&&(force||!f.classList.contains('open'));f.classList.toggle('open',on);if(on)opened=f});
   $$('.st-drawers button').forEach(b=>b.classList.toggle('on',!!opened&&b.dataset.fold===name));if(opened)setTimeout(()=>opened.scrollIntoView({behavior:'smooth',block:'nearest'}),60)}
-{const hb=$('#howBtn');if(hb)hb.onclick=()=>{try{sessionStorage.removeItem('expo26_intro');localStorage.removeItem('expo26_seen')}catch(e){}location.reload()}}
+$('#howBtn').onclick=()=>{$('#howOv').classList.add('on');navPush('how',()=>$('#howOv').classList.remove('on'))};
+$('#howX').onclick=()=>{if(!navPop('how'))$('#howOv').classList.remove('on')};$('#howOv').onclick=e=>{if(e.target.id==='howOv')$('#howX').click()};
 $('#tlMap').onclick=()=>go('map');$('#tlVend').onclick=()=>go('gacha');
 $('#tlPick').onclick=()=>window.ExpoPick?window.ExpoPick.open():(window.ExpoChat&&window.ExpoChat.open());
 $('#tlCons').onclick=()=>fold('consult',true);
@@ -198,7 +200,7 @@ function renderGrid(){
   const usedTags=B.tags.filter(t=>bs.some(b=>b.c&&b.c.tag===t));
   const open_=bs.filter(b=>b.c),doneN=open_.filter(b=>me.stamps[key(day,b.code)]).length,leftN=open_.length-doneN;
   const isl=As.filter(i=>colOf(i.x)===3).map(i=>rowOf(i.y)),r1=Math.min(...isl);
-  G.innerHTML=`<div class="gmap"><div class="ghead"><b>제3전시장 지도</b><span>카드를 누르면 소개 · 월·화 같은 자리</span></div>
+  G.innerHTML=`<div class="gmap"><div class="ghead"><b>제3전시장 지도</b><span>카드를 누르면 소개</span></div><div class="gearn">부스 QR 찍으면 캔디 1개 · 캔디 ${cfg().stampsPerSpin}개 = ${evName()} 코인 1개</div>
    <div class="gB">${Bs.map(it=>cell(it,'')).join('')}</div>
    <div class="gA" style="--gh:${gh}px"><i class="road" style="grid-column:2;grid-row:1/span ${rows+1}"></i><i class="road" style="grid-column:5;grid-row:1/span ${rows+1}"></i>
    ${r1>3?`<span class="gnote c" style="grid-column:3/5;grid-row:1/${r1}">↑ 상담 코너<br>1:1로 편하게</span>`:''}
@@ -209,7 +211,7 @@ function renderGrid(){
    </div>`;
   {const gv=$('#gVend');if(gv)gv.onclick=()=>go('gacha')}
   requestAnimationFrame(()=>{const a=G.querySelector('.gA');if(!a)return;const top=a.getBoundingClientRect().top;if(top<=0)return;const nav=document.querySelector('#nav');const nh=nav?innerHeight-nav.getBoundingClientRect().top:96;
-    a.style.setProperty('--gh',Math.max(18,Math.min(26,Math.floor((innerHeight-top-nh-84)/(rows+1))))+'px')});
+    a.style.setProperty('--gh',Math.max(18,Math.min(26,Math.floor((innerHeight-top-nh-92)/(rows+1))))+'px')});
   $$('#gridView [data-open]').forEach(x=>x.onclick=()=>{const b=bs.find(y=>y.code===x.dataset.open);if(b&&b.c)openBooth(b.code);else toast('이 자리는 곧 공개돼요')});
 }
 function renderList(){
@@ -231,6 +233,16 @@ $('#zFit').onclick=()=>{zoom=fitZoom();renderPlan()};
   el.addEventListener('touchstart',e=>{if(e.touches.length===2){d0=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);z0=zoom}},{passive:true});
   el.addEventListener('touchmove',e=>{if(e.touches.length===2&&d0){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);zoom=Math.min(Math.max(z0*d/d0,fitZoom()),fitZoom()*5);renderPlan()}},{passive:true});
   el.addEventListener('touchend',()=>d0=0);})();
+
+
+/* ---------- 뒤로가기(폰 뒤로 버튼) : 화면 전환·시트·모달마다 기록을 쌓고, 뒤로 누르면 하나씩 닫힘 ---------- */
+const NAV=[];let navStale=0;
+function navPush(name,close){if(NAV.length&&NAV[NAV.length-1].name===name){NAV[NAV.length-1].close=close;return}NAV.push({name,close});try{history.pushState({expo:NAV.length},'')}catch(e){}}
+function navPop(name){const i=NAV.map(x=>x.name).lastIndexOf(name);if(i<0)return false;if(i===NAV.length-1){try{history.back();return true}catch(e){}}NAV.splice(i,1);navStale++;return false}
+window.addEventListener('popstate',()=>{const t=NAV.pop();if(t){try{t.close()}catch(e){}return}
+  if(location.hash==='#admin')return;
+  if(view!=='home'){go('home',true);return}
+  if(navStale>0){navStale--;if(navStale>0){try{history.back()}catch(e){}}}});
 
 /* ---------- 매장 상세 (소개 카드) ---------- */
 let cur=null;
@@ -257,14 +269,14 @@ function openBooth(code){
     ${st?`<div class="gotcandy"><span class="candy big ${cons?'shine':''}" style="--c:${cons?ZC.consult:tagColor(c.tag)}"><b><i>${code}</i></b></span><div><div class="t">${cons?'반짝이 캔디 받았어요!':'받았어요!'}</div><div class="small" style="margin:0">${new Date(st.t).toTimeString().slice(0,5)} · 캔디 병에 쏙</div></div></div>`
     :`<div class="qr"><input id="qrIn" placeholder="QR 아래 코드 4자리" autocomplete="off" maxlength="4"><button id="qrOk">확인</button></div>
       <div class="row2"><button class="btn o" id="scanBtn">QR 찍는 법</button>${TESTMODE?'<button class="btn c" id="stampBtn">테스트: 바로 받기</button>':''}</div>
-      <div class="small">매장에 붙은 QR을 찍으면 캔디 스티커가 붙어요.</div>`}
+      <div class="small">${earnText()}</div>`}
   </div>
   ${cons&&C.leadOn?`<div class="box" id="leadBox" style="border:2px solid var(--coral2);background:#fff6f4">${leadHtml(c,lead)}</div>`:''}
   ${C.reviewOn?`<div class="box" id="noteBox" style="border:0;padding:0;background:transparent">${noteHtml(k)}</div>`:''}
   <div id="consultSlot"></div>
   ${cons&&!window.ExpoConsult?`<div class="box"><h4>상담 신청</h4><button class="btn ${me.consult[k]?'o':'c'}" id="wishBtn">${me.consult[k]?'상담 희망 표시함 ✓ (취소)':'상담하고 싶어요'}</button><div class="small">업체에 '상담 희망' 숫자만 알려요. 개인정보는 가지 않아요.</div></div>`:''}
   ${!cons&&C.leadOn?`<div class="box" id="leadBox">${leadHtml(c,lead)}</div>`:''}`;
-  sh.scrollTop=0; sh.classList.add('on'); $('#ov').classList.add('on');
+  sh.scrollTop=0; sh.classList.add('on'); $('#ov').classList.add('on');navPush('sheet',closeSheetNow);
   $('#shX').onclick=closeSheet;
   if(!st){
     if($('#stampBtn'))$('#stampBtn').onclick=e=>giveCandy(b,e);
@@ -295,7 +307,8 @@ function nudge(){
   el.innerHTML=`<b>근처 상담 코너 들러볼까요?</b><span>${cs.slice(0,2).map(x=>x.code+' '+esc(x.c.company)).join(' · ')} · 반짝이 캔디는 ${+cfg().consultWeight||1}개 몫!</span><div class="arow"><button class="go">가 볼래요</button><button class="no">닫기</button></div>`;
   document.body.appendChild(el);el.querySelector('.no').onclick=()=>el.remove();el.querySelector('.go').onclick=()=>{el.remove();closeSheet();filter='consult';go('map')};
 }
-function closeSheet(){$('#sheet').classList.remove('on');if(!$('#hello').classList.contains('on'))$('#ov').classList.remove('on')}
+function closeSheetNow(){$('#sheet').classList.remove('on');if(!$('#hello').classList.contains('on'))$('#ov').classList.remove('on')}
+function closeSheet(){if(!$('#sheet').classList.contains('on'))return;if(!navPop('sheet'))closeSheetNow()}
 $('#ov').onclick=()=>{if(!$('#hello').classList.contains('on'))closeSheet()};
 
 /* ---------- 체험 쪽지 (후기) ---------- */
@@ -474,8 +487,8 @@ const FLAV={
  heart:['마음 포근 복숭아맛','학생 마음과 읽기를 함께 챙기는 타입. 사회정서·독서 매장이 잘 맞아요.','#E8798A']
 };
 let qs={},qi=0;
-function openQuiz(){qs={};qi=0;$('#quiz').classList.add('on');renderQuiz()}
-function closeQuiz(){$('#quiz').classList.remove('on')}
+function openQuiz(){qs={};qi=0;$('#quiz').classList.add('on');renderQuiz();navPush('quiz',()=>$('#quiz').classList.remove('on'))}
+function closeQuiz(){if(!navPop('quiz'))$('#quiz').classList.remove('on')}
 function renderQuiz(){
   const el=$('#quizIn');
   if(qi<QZ.length){const q=QZ[qi];
@@ -549,12 +562,14 @@ function hello(){
 }
 
 /* ---------- 탭 ---------- */
-function go(v){view=v;{const sh=$('.st-head');if(sh)sh.classList.toggle('mini',v!=='home')}$('#days').classList.toggle('compact',v==='map'||v==='gacha');if(v==='map')setTimeout(()=>{try{renderGrid()}catch(e){}},30);['home','map','gacha','my'].forEach(x=>$('#v-'+x).classList.toggle('hide',x!==v));$('.hero').classList.toggle('hide',v!=='home');
+function go(v,fromPop){if(!fromPop){const has=NAV.some(x=>x.name==='view');if(v!=='home'&&!has)navPush('view',()=>go('home',true));else if(v==='home'&&has){const i=NAV.map(x=>x.name).lastIndexOf('view');if(i===NAV.length-1){try{history.back();return}catch(e){}}NAV.splice(i,1);navStale++}}
+  view=v;{const sh=$('.st-head');if(sh)sh.classList.toggle('mini',v!=='home')}$('#days').classList.toggle('compact',v==='map'||v==='gacha');if(v==='map')setTimeout(()=>{try{renderGrid()}catch(e){}},30);['home','map','gacha','my'].forEach(x=>$('#v-'+x).classList.toggle('hide',x!==v));$('.hero').classList.toggle('hide',v!=='home');
   $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===v));window.scrollTo(0,0);renderAll();
   if(v==='map'&&filter==='course'&&me.course){const it=F.items.find(i=>i.code===me.course.codes[0]);if(it)setTimeout(()=>{const s=$('#mapScroll');s.scrollTop=Math.max(0,it.y*zoom-120);s.scrollLeft=Math.max(0,it.x*zoom-100)},30)}}
 $$('#nav [data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
 
-function renderAll(){window.dispatchEvent(new Event('expo-render'));renderSnd();renderDays();renderHome();if(view==='map'||!$('#plan').innerHTML)renderMap();renderGacha();renderMy()}
+const earnText=()=>`부스 QR 찍으면 캔디 1개 · 체험 쪽지 쓰면 +1 · 캔디 ${cfg().stampsPerSpin}개 = ${evName()} 코인 1개`;
+function renderAll(){window.dispatchEvent(new Event('expo-render'));$$('[data-earn]').forEach(e=>e.textContent=earnText());{const hn=$('#howN');if(hn)hn.textContent=cfg().stampsPerSpin}renderSnd();renderDays();renderHome();if(view==='map'||!$('#plan').innerHTML)renderMap();renderGacha();renderMy()}
 window.addEventListener('storage',e=>{if(e.key===S.K.me)me=S.me()||me;renderAll()});
 renderAll();
 /* 부스 QR(?s=A-8.XXXX)로 들어오면 바로 캔디 스티커 */
@@ -565,6 +580,6 @@ const qrArrive=(()=>{const m=/[?&]s=([AB]-\d+)\.([A-Z0-9]{4})/i.exec(location.se
   setTimeout(()=>{if(!b||!b.c){toast(code+' 자리는 지금 준비 중이에요');return}
     if(me.stamps[key(day,code)]){openBooth(code);toast('이미 받은 캔디예요')}else giveCandy(b)},350);return true})();
 /* 첫 인사 시트는 자동으로 띄우지 않음(들어오자마자 입력 요구 안 함) */
-window.__expo={fold,hello,openBooth,go,openQuiz,get me(){return me},renderAll,get day(){return day},setDay(d){day=d;renderAll()},toast,save,esc,introOf,shortSv,recommend:typeof recommend==='function'?recommend:null,closeSheet};
+window.__expo={nav:{push:navPush,pop:navPop},fold,hello,openBooth,go,openQuiz,get me(){return me},renderAll,get day(){return day},setDay(d){day=d;renderAll()},toast,save,esc,introOf,shortSv,recommend:typeof recommend==='function'?recommend:null,closeSheet};
 window.dispatchEvent(new Event('expo-ready'));
 })();

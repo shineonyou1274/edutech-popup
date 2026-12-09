@@ -13,7 +13,7 @@ let tab='stats',stDay=B.dates[0].iso,asDay=B.dates[0].iso,draft=null,pz=null,rvQ
 let taps=0,tt=0;
 $('#logo').addEventListener('click',()=>{const n=Date.now();taps=n-tt<1500?taps+1:1;tt=n;if(taps>=5){taps=0;openAdmin()}});
 function checkHash(){if(location.hash==='#admin')openAdmin()}
-window.addEventListener('hashchange',checkHash);
+window.addEventListener('hashchange',()=>{if(location.hash==='#admin')openAdmin();else if(root.classList.contains('on'))closeAdmin()});
 const SY=()=>window.ExpoSync||{ok:false};
 (function(){const st=document.createElement('style');st.textContent=`.qrgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.qrc{border:1.5px solid #cfd5e6;border-radius:14px;padding:10px;text-align:center;background:#fff;color:#2B3566;break-inside:avoid}.qrc svg{width:100%;height:auto;display:block}.qrc .qk{font:800 26px var(--mono,monospace)}.qrc .qt{font-weight:800;font-size:13px}.qrc .qn{font:700 12px var(--mono,monospace);color:#7c84a3}.kxad .sch td:nth-child(2){min-width:118px}@media print{body.qrprint>*:not(#adminRoot){display:none!important}body.qrprint .adtop,body.qrprint .adtabs,body.qrprint .ph,body.qrprint .fld,body.qrprint .arow{display:none!important}body.qrprint #adminRoot,body.qrprint .ad{position:static!important;overflow:visible!important;height:auto!important;background:#fff!important}body.qrprint .qrgrid{grid-template-columns:repeat(3,1fr)}}`;document.head.appendChild(st)})();
 function openAdmin(){root.classList.add('on');document.body.style.overflow='hidden';document.body.classList.add('adm');

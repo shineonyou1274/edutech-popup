@@ -306,8 +306,9 @@ function ask(q,pre){
       try{S.addLog({type:'chatmiss',uid:(X().me||{}).uid,day:curDay(),q:String(q).slice(0,80)})}catch(e){}}
     botSay(r);busy=false},380);
 }
-function open(){build();renderDays();ov.classList.add('on');document.documentElement.style.overflow='hidden';scroll()}
-function close(){if(!ov)return;ov.classList.remove('on');document.documentElement.style.overflow=''}
+function closeNow(){if(!ov)return;ov.classList.remove('on');document.documentElement.style.overflow=''}
+function open(){build();renderDays();ov.classList.add('on');document.documentElement.style.overflow='hidden';scroll();X().nav&&X().nav.push('chat',closeNow)}
+function close(){if(!ov||!ov.classList.contains('on'))return;if(!(X().nav&&X().nav.pop('chat')))closeNow()}
 
 /* ---------- 홈 입구 ---------- */
 function mountEntry(){

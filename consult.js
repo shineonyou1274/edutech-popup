@@ -119,7 +119,8 @@ function card(r){const who=r.kind==='docent'?(r.gcompany?cname({service:r.gservi
 
 /* ---------- 요청 폼 ---------- */
 let F=null;
-function closeForm(){ov.classList.remove('on')}
+function closeFormNow(){ov.classList.remove('on')}
+function closeForm(){if(!ov.classList.contains('on'))return;if(!(E().nav&&E().nav.pop('consult')))closeFormNow()}
 function openForm(kind,cid){
   const me=E().me||{},day=E().day||B.dates[0].iso;
   if(!X.ok||X.state!=='online'){toast('지금은 연결이 안 돼요. 안내 부스에서 신청해 주세요');return}
@@ -154,7 +155,7 @@ function openForm(kind,cid){
       closeForm();toast('요청을 보냈어요. 확정되면 알려 드려요');E().closeSheet&&E().closeSheet();E().go&&E().go('home');
       setTimeout(()=>{E().fold&&E().fold('consult',true);const h=$('#consultHome');h&&h.scrollIntoView({behavior:'smooth',block:'center'})},300)}
     catch(e){$('#kxOk').disabled=false;toast('보내지 못했어요. 연결을 확인해 주세요')}};
-  ov.classList.add('on');$('#kxSh').scrollTop=0}
+  ov.classList.add('on');$('#kxSh').scrollTop=0;E().nav&&E().nav.push('consult',closeFormNow)}
 
 /* ---------- 부스 카드 안 ---------- */
 function mountBooth(b,slot){if(!slot||!b||!b.c)return;const C=S.config();if(!C.consultOn)return;

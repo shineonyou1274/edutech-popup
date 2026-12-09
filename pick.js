@@ -116,7 +116,8 @@ function render(){
 function build(){if(ov)return;ov=document.createElement('div');ov.className='pk-ov';
   ov.innerHTML=`<div class="pk-hd"><div class="r"><div><h2>키워드로 부스 찾기</h2><small>업체 소개 자료에 있는 내용만 보여 드려요</small></div><button class="pk-x" id="pkX" aria-label="닫기">×</button></div><div class="pk-days" id="pkDays"></div></div><div class="pk-body" id="pkBody"></div>`;
   document.body.appendChild(ov);$('#pkX').onclick=close}
-function open(){build();render();ov.classList.add('on');document.documentElement.style.overflow='hidden'}
-function close(){if(ov)ov.classList.remove('on');document.documentElement.style.overflow=''}
+function closeNow(){if(ov)ov.classList.remove('on');document.documentElement.style.overflow=''}
+function open(){build();render();ov.classList.add('on');document.documentElement.style.overflow='hidden';X().nav&&X().nav.push('pick',closeNow)}
+function close(){if(!ov||!ov.classList.contains('on'))return;if(!(X().nav&&X().nav.pop('pick')))closeNow()}
 window.ExpoPick={open,close};
 })();
