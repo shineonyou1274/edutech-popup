@@ -17,7 +17,7 @@ function introOf(c){
   const i=INTRO[c.id];
   if(i&&i.status==='ok')return i;
   /* 원문을 아직 못 읽은 업체: 빈칸 없이 서비스명·분류로 짧게 */
-  return {intro:`${c.service}를 현장에서 직접 만나 보세요.`,features:[],target:'',subjects:c.tag,status:'준비 중'};
+  return {intro:`현장에서 직접 만나 보세요.`,features:[],target:'',subjects:c.tag,status:'준비 중'};
 }
 
 /* ---------- 상태 ---------- */
@@ -97,9 +97,10 @@ function renderHome(){
   // 코스
   const cr=me.course&&me.course.day===day?me.course:null;
   $('#courseWrap').classList.toggle('hide',!cr);
-  if(cr){$('#courseBox').innerHTML=`<div class="card"><div class="card-b"><div class="lbl">${esc(cr.flavor)} 코스 · 입구에서 가까운 순서</div><div class="course" style="margin-top:8px">${cr.codes.map((code,i)=>{const b=S.booths(day).find(x=>x.code===code);if(!b||!b.c)return'';const done=me.stamps[key(day,code)];
+  if(cr){$('#courseBox').innerHTML=`<div class="card"><div class="card-b"><div class="lbl">${cr.flavor==='pick'?'키워드로 고른 부스':esc(cr.flavor)+' 코스 · 입구에서 가까운 순서'}</div><div class="course" style="margin-top:8px">${cr.codes.map((code,i)=>{const b=S.booths(day).find(x=>x.code===code);if(!b||!b.c)return'';const done=me.stamps[key(day,code)];
     return `<button class="cstep" data-open="${code}"><span class="no ${done?'done':''}">${done?'✓':i+1}</span><span class="tx"><b>${code} ${esc(b.c.service)}</b><div>${esc(b.c.company)}</div></span></button>`}).join('')}</div>
-    <button class="btn t" style="margin-top:10px" id="courseMap">지도에서 코스 보기</button></div></div>`;
+    <button class="btn t" style="margin-top:10px" id="courseMap">지도에서 코스 보기</button>${me.coursePrev&&me.coursePrev.day===day?'<button class="btn o" style="margin-top:8px" id="courseBack">이전 코스로 되돌리기</button>':''}</div></div>`;
+    {const cb=$('#courseBack');if(cb)cb.onclick=()=>{const p=me.coursePrev;me.coursePrev=me.course;me.course=p;save();renderAll();toast('이전 코스로 바꿨어요')}}
     $$('#courseBox [data-open]').forEach(x=>x.onclick=()=>openBooth(x.dataset.open));
     $('#courseMap').onclick=()=>{filter='course';go('map')};}
   // 상담 코너
@@ -182,7 +183,7 @@ function renderPlan(){
   $$('#plan [data-open]').forEach(x=>x.onclick=()=>{const b=bs.find(y=>y.code===x.dataset.open);if(b&&b.c)openBooth(b.code);else toast('이 상담 코너는 곧 문 열어요')});
 }
 /* ---------- 한눈 지도 (배치도 상대 위치 유지, 한 화면) ---------- */
-const SHORT=[['우리반','우리반'],['Google Workspace','Google Workspace'],['알티노','알티노 자율주행차'],['Apple','Apple 교육'],['아트봉봉','스쿨런·아트봉봉'],['Adobe','Adobe'],['에스덕','에스덕과학']];
+const SHORT=[['비상교육','온리원·옥수수'],['밀크T','밀크T·지니아'],['충전보관함','코딩로봇 충전함'],['VAS','무선음향 VAS'],['e-RISE','전자칠판 캐비닛'],['엘리스','엘리스LXP'],['Ai영어쌤','Ai영어쌤'],['리딩스타','리딩스타'],['수학대왕','수학대왕'],['부기','부기 BOOKIE'],['우리반','우리반'],['Google Workspace','Google Workspace'],['알티노','알티노 자율주행차'],['Apple','Apple 교육'],['아트봉봉','스쿨런·아트봉봉'],['Adobe','Adobe'],['에스덕','에스덕과학']];
 const shortSv=c=>{let s=String(c.short||c.service||'');const o=SHORT.find(x=>s.includes(x[0]));if(o)return o[1];s=s.replace(/\(.*?\)/g,' ').split(/[,:+]| - |-(?=[가-힣])/)[0].replace(/\s+/g,' ').trim();return s||c.company};
 function renderGrid(){
   const G=$('#gridView');if(!G)return;
@@ -208,7 +209,7 @@ function renderGrid(){
    </div>`;
   {const gv=$('#gVend');if(gv)gv.onclick=()=>go('gacha')}
   requestAnimationFrame(()=>{const a=G.querySelector('.gA');if(!a)return;const top=a.getBoundingClientRect().top;if(top<=0)return;const nav=document.querySelector('#nav');const nh=nav?innerHeight-nav.getBoundingClientRect().top:96;
-    a.style.setProperty('--gh',Math.max(15,Math.min(26,Math.floor((innerHeight-top-nh-64)/(rows+1))))+'px')});
+    a.style.setProperty('--gh',Math.max(18,Math.min(26,Math.floor((innerHeight-top-nh-84)/(rows+1))))+'px')});
   $$('#gridView [data-open]').forEach(x=>x.onclick=()=>{const b=bs.find(y=>y.code===x.dataset.open);if(b&&b.c)openBooth(b.code);else toast('이 자리는 곧 공개돼요')});
 }
 function renderList(){
@@ -253,8 +254,8 @@ function openBooth(code){
   </div>
   <div class="box">
     <h4>${cons?`반짝이 캔디 <span class="small" style="margin:0">캔디 ${+C.consultWeight||1}개 몫</span>`:'캔디 스티커'}</h4>
-    ${st?`<div class="gotcandy"><span class="candy big ${cons?'shine':''}" style="--c:${cons?ZC.consult:tagColor(c.tag)}"><b><i>${code}</i></b></span><div><div class="t">${cons?'반짝이 캔디 받았어요!':'받았어요!'}</div><div class="small" style="margin:0">${new Date(st.t).toTimeString().slice(0,5)} · 사탕병 ${candies()}개째</div></div></div>`
-    :`<div class="qr"><input id="qrIn" placeholder="QR 아래 코드 4자리" autocomplete="off" maxlength="6"><button id="qrOk">확인</button></div>
+    ${st?`<div class="gotcandy"><span class="candy big ${cons?'shine':''}" style="--c:${cons?ZC.consult:tagColor(c.tag)}"><b><i>${code}</i></b></span><div><div class="t">${cons?'반짝이 캔디 받았어요!':'받았어요!'}</div><div class="small" style="margin:0">${new Date(st.t).toTimeString().slice(0,5)} · 캔디 병에 쏙</div></div></div>`
+    :`<div class="qr"><input id="qrIn" placeholder="QR 아래 코드 4자리" autocomplete="off" maxlength="4"><button id="qrOk">확인</button></div>
       <div class="row2"><button class="btn o" id="scanBtn">QR 찍는 법</button>${TESTMODE?'<button class="btn c" id="stampBtn">테스트: 바로 받기</button>':''}</div>
       <div class="small">매장에 붙은 QR을 찍으면 캔디 스티커가 붙어요.</div>`}
   </div>
@@ -268,7 +269,7 @@ function openBooth(code){
   if(!st){
     if($('#stampBtn'))$('#stampBtn').onclick=e=>giveCandy(b,e);
     $('#scanBtn').onclick=()=>toast('휴대폰 기본 카메라로 부스 QR을 비추면 바로 받아요');
-    $('#qrOk').onclick=e=>{const v=$('#qrIn').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+    $('#qrOk').onclick=e=>{const v=$('#qrIn').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(!v)return toast('QR 아래 코드 4자리를 입력해 주세요');
       if(v===S.stampTok(code))giveCandy(b,e);else toast('코드가 달라요. QR 아래 4자리를 확인해 주세요')};
   }
   if(C.reviewOn)bindNote(k,c);
@@ -386,7 +387,7 @@ $('#spinBtn').onclick=()=>{
   if(busy||!coins())return;busy=true;$('#spinBtn').disabled=true;$('#prize').classList.remove('on');
   const c=cfg(),pz=c.prizes,idx=pickPrize(),p=pz[idx];
   const finish=()=>{busy=false;me.spins.push({t:Date.now(),prize:p.name,day,style:c.eventStyle});save();S.addLog({type:'spin',uid:me.uid,day,prize:p.name});
-    $('#prizeP').textContent=p.name;$('#prize').classList.add('on');const r=$('#prize').getBoundingClientRect();sparkle(r.left+r.width/2,r.top+20,26);beep([[523,.1],[659,.1],[784,.1],[1046,.25]]);renderGacha();renderHome()};
+    $('#prizeP').textContent=p.name;$('#prize').classList.add('on');setTimeout(()=>{try{$('#prize').scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}},80);const r=$('#prize').getBoundingClientRect();sparkle(r.left+r.width/2,r.top+20,26);beep([[523,.1],[659,.1],[784,.1],[1046,.25]]);renderGacha();renderHome()};
   if(c.eventStyle==='roulette'){$('#prizeK').textContent='룰렛 선물';const seg=360/pz.length;rot=rot-rot%360+360*6+(360-(idx*seg+seg/2));$('#wheel').style.transform=`rotate(${rot}deg)`;setTimeout(finish,4300);return}
   const vm=$('#vm'),cans=$$('#dome .can'),ci=Math.floor(Math.random()*cans.length),can=cans[ci],out=$('#outcap'),cn=CANS[ci];
   out.className='vm-can'+(cn[3]?' lt':'');out.style.setProperty('--c',cn[2]);out.textContent=cn[1];void out.offsetWidth;
@@ -492,7 +493,7 @@ function renderQuiz(){
     <div style="display:flex;align-items:center;gap:10px"><div class="flav">${esc(f[0])}</div><span class="candy big" style="--c:${f[2]};flex:0 0 auto"><b></b></span></div>
     <div class="fdesc">${esc(f[1])}</div>
     <div class="lbl" style="margin-top:14px">${dObj().label} ${dObj().dowKo} 추천 매장 · 입구에서 가까운 순서</div>
-    <div class="course" style="margin-top:8px">${r.map((b,i)=>`<div class="cstep"><span class="no">${i+1}</span><span class="tx"><b>${b.code} ${esc(b.c.company)} · ${esc(b.c.service)}</b><div>${b.type==='consult'?'단골 상담 코너 · ':''}${esc(introOf(b.c).features.slice(0,2).join(' · ')||b.c.tag)}</div></span></div>`).join('')}</div>
+    <div class="course" style="margin-top:8px">${r.map((b,i)=>`<div class="cstep"><span class="no">${i+1}</span><span class="tx"><b>${b.code} ${esc(shortSv(b.c))}</b><div>${esc(b.c.company)} · ${b.type==='consult'?'상담 코너 · ':''}${esc(introOf(b.c).features.slice(0,2).join(' · ')||b.c.tag)}</div></span></div>`).join('')}</div>
     <button class="btn c" id="qFollow" style="margin-top:12px">이 코스 따라가기</button>
     <button class="btn o" id="qAgain" style="margin-top:8px">다시 하기</button>
   </div></div>`;
@@ -501,6 +502,7 @@ function renderQuiz(){
   $('#qFollow').onclick=()=>{me.course={day,codes:r.map(b=>b.code),flavor:f[0],ans:qs,t:Date.now()};save();S.addLog({type:'quiz',uid:me.uid,day,flavor:f[0]});closeQuiz();filter='course';go('map');toast('지도에 코스를 그렸어요')};
 }
 function recommend(a){
+  if(a&&a.lv&&a.lv!=='기타'&&!me.level){me.level=a.lv;save()}
   const n=+(a.n||3), bs=S.booths(day).filter(b=>b.c);
   const subMap={국어:['독서'],영어:['영어'],수학:['수학'],과학:['과학'],정보:['정보·코딩'],예술:['음악','콘텐츠 제작'],전체:['전과목','클라우드','협업·퀴즈'],없음:['업무']};
   const sc=b=>{const c=b.c,i=introOf(c),cat=c.category,f=(i.features||[]).join(' ')+' '+i.intro;let s=0;

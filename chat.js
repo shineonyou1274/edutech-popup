@@ -134,7 +134,7 @@ function scoreBooth(b,p){
   p.topics.forEach(t=>{let h=0;if(t.tags.includes(c.tag))h+=t.w;if(t.cat&&t.cat.test(c.category))h+=2;if(t.kw&&t.kw.test(txt))h+=2;if(h){s+=h;if(h>=3)why.push(t.k)}});
   let th=0;p.tokens.forEach(w=>{if(low.includes(w))th+=(norm(c.service).includes(w)||norm(c.company).includes(w))?3:1.2});s+=Math.min(th,6);
   const sig=s;
-  if(p.level&&i.target){if(String(i.target).includes(p.level.ch))s+=2;else if(sig>0)s-=3;else s-=1}
+  if(p.level&&i.target){if(String(i.target).includes(p.level.ch)||/교원|성인/.test(i.target))s+=2;else s=-99}
   if(p.consult&&b.type==='consult')s+=4;
   return {b,s,sig,why:[...new Set(why)]};
 }

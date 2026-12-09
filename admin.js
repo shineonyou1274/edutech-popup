@@ -123,7 +123,7 @@ function qEditor(sel,arr,types,names){
 function survey(){
   const C=S.config(),res=S.surveys(),done=new Set(S.log().filter(e=>e.type==='survey').map(e=>e.uid)).size;
   svQ=svQ||JSON.parse(JSON.stringify(C.surveyQs));
-  body(`<div class="panel"><div class="ph"><span>설문 · 스페셜 캡슐(추첨 응모)</span><span>제출 ${done}명</span></div><div class="pb">
+  body(`<div class="panel"><div class="ph"><span>설문 · 스페셜 캔(추첨 응모)</span><span>제출 ${done}명</span></div><div class="pb">
   <div class="fld"><label>설문 방식</label><select id="svMode"><option value="external" ${C.surveyMode==='external'?'selected':''}>외부 링크 (기본)</option><option value="inapp" ${C.surveyMode==='inapp'?'selected':''}>앱 내 설문 (예비)</option></select></div>
   <div class="fld"><label>외부 설문 URL (다른 담당자가 만든 설문)</label><input id="svUrl" placeholder="https://forms.gle/..." value="${esc(C.surveyUrl)}"></div>
   <p class="small">외부 링크: 설문 열기 → 돌아와 '제출했어요' → 추첨 응모. 응답 결과는 그 설문 도구에서 내려받아요.</p>

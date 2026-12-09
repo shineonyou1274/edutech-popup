@@ -15,9 +15,9 @@ const NEED=[
  ['업무 줄이기',/업무|공문|행정|HWP|한글 문서/],
  ['맞춤 학습·진단',/진단|맞춤|수준별|개별화/],
  ['수업 자료·영상 제작',/영상|디자인|프레젠테이션|이미지|콘텐츠 ?제작|콘텐츠제작/],
- ['코딩·로봇',/코딩|로봇|드론|피지컬|자율주행/],
+ ['코딩·로봇',/코딩|로봇|드론|피지컬|자율주행/,null,/충전|보관함/],
  ['독서·글쓰기',/독서|글쓰기|원서|문해|읽은 책/],
- ['영어 말하기',/발음|회화|말하기|스피킹|영어 대화/],
+ ['영어 말하기',/발음|회화|말하기|스피킹|영어 대화/,/영어|원서/],
  ['퀴즈·협업 활동',/퀴즈|협업|모둠|게임형/],
  ['마음·학급 운영',/사회정서|교우|감정|학급 ?운영|SEL/],
  ['학습 관리·리포트',/LMS|리포트|모니터링|대시보드|학습 ?관리/],
@@ -69,21 +69,25 @@ const day=()=>X().day||B.dates[0].iso, dLbl=iso=>{const d=B.dates.find(x=>x.iso=
 const boothsOf=iso=>S.booths(iso).filter(b=>b.c);
 const lvOk=(c,lv)=>{if(!lv)return true;const t=introOf(c).target||'';return !t||t.includes(lv)||/교원|성인/.test(t)};
 const hitS=(c,re)=>re.test((introOf(c).subjects||'')+' '+c.category+' '+c.tag+' '+c.service);
-const hitN=(c,re)=>re.test(textOf(c));
+const hitN=(c,re,must,not)=>re.test(textOf(c))&&(!must||must.test((introOf(c).subjects||'')+' '+c.category+' '+c.tag+' '+c.service))&&(!not||!not.test(c.service));
 function match(iso){
   const lv=sel.lv&&LEVELS.find(l=>l[0]===sel.lv)[1];
   return boothsOf(iso).filter(b=>lvOk(b.c,lv)).map(b=>{const why=[];
     SUBJ.forEach(([k,re])=>{if(sel.subj.has(k)&&hitS(b.c,re))why.push(k)});
-    NEED.forEach(([k,re])=>{if(sel.need.has(k)&&hitN(b.c,re))why.push(k)});
-    return {b,why}}).filter(x=>!(sel.subj.size+sel.need.size)||x.why.length)
-    .sort((x,y)=>y.why.length-x.why.length||(x.b.type>y.b.type?1:-1)||(+x.b.code.slice(2))-(+y.b.code.slice(2)));
+    let ns=0,nn=0;why.length&&(ns=why.length);
+    NEED.forEach(([k,re,must,not])=>{if(sel.need.has(k)&&hitN(b.c,re,must,not)){why.push(k);nn++}});
+    const prim=SUBJ.some(([k,re])=>sel.subj.has(k)&&re.test(b.c.tag))?1:0;
+    return {b,why,ns,nn,prim}})
+    /* 교과와 필요한 것을 둘 다 골랐으면 양쪽 모두 맞는 부스만(고를수록 좁혀지게) */
+    .filter(x=>(!sel.subj.size||x.ns)&&(!sel.need.size||x.nn))
+    .sort((x,y)=>y.prim-x.prim||y.why.length-x.why.length||(x.b.type>y.b.type?1:-1)||(+x.b.code.slice(2))-(+y.b.code.slice(2)));
 }
 function render(){
   const iso=day(),bs=boothsOf(iso),lv=sel.lv&&LEVELS.find(l=>l[0]===sel.lv)[1],pool=bs.filter(b=>lvOk(b.c,lv));
   const cnt=(re,fn)=>pool.filter(b=>fn(b.c,re)).length;
   const chip=(grp,k,n)=>`<button data-g="${grp}" data-k="${esc(k)}" class="${(grp==='lv'?sel.lv===k:sel[grp].has(k))?'on':''}">${esc(k)}${n!=null?`<i>${n}</i>`:''}</button>`;
   const subj=SUBJ.map(([k,re])=>[k,cnt(re,hitS)]).filter(x=>x[1]||sel.subj.has(x[0]));
-  const need=NEED.map(([k,re])=>[k,cnt(re,hitN)]).filter(x=>x[1]||sel.need.has(x[0]));
+  const need=NEED.map(([k,re,must,not])=>[k,pool.filter(b=>hitN(b.c,re,must,not)).length]).filter(x=>x[1]||sel.need.has(x[0]));
   const any=sel.lv||sel.subj.size||sel.need.size, res=any?match(iso):[];
   const other=B.dates.filter(d=>d.iso!==iso).map(d=>({d,n:any?match(d.iso).length:0})).filter(x=>x.n)[0];
   const first=s=>{const m=String(s||'').match(/^.*?[.!?。](\s|$)/);return (m?m[0]:String(s||'')).trim()};
@@ -105,7 +109,7 @@ function render(){
   $$('#pkBody .pk-card').forEach(b=>b.onclick=()=>X().openBooth&&X().openBooth(b.dataset.code));
   const on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn};
   on('#pkClr',()=>{sel={lv:null,subj:new Set(),need:new Set()};render();$('#pkBody').scrollTop=0});
-  on('#pkMap',()=>{const me=X().me;if(!me)return;me.course={day:iso,codes:res.slice(0,8).map(x=>x.b.code),flavor:'pick',t:Date.now()};X().save&&X().save();close();X().renderAll&&X().renderAll();X().go&&X().go('map');X().toast&&X().toast('고른 부스를 지도에 표시했어요')});
+  on('#pkMap',()=>{const me=X().me;if(!me)return;if(me.course&&me.course.flavor!=='pick')me.coursePrev=me.course;me.course={day:iso,codes:res.slice(0,8).map(x=>x.b.code),flavor:'pick',t:Date.now()};X().save&&X().save();close();X().renderAll&&X().renderAll();X().go&&X().go('map');X().toast&&X().toast(me.coursePrev?"지도에 표시했어요 · 이전 코스는 '내 코스'에서 되돌려요":'고른 부스를 지도에 표시했어요')});
   const doc=()=>{close();window.ExpoConsult&&window.ExpoConsult.openForm('docent')};on('#pkDoc',doc);on('#pkDoc2',doc);
   on('#pkChat',()=>{close();window.ExpoChat&&window.ExpoChat.open()});
 }

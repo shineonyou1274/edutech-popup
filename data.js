@@ -1111,7 +1111,7 @@ window.Store = (function(){
     });
   }
   /* 부스 QR 확인 코드(4자리). 부스 번호마다 고정 */
-  const stampTok=code=>{let h=5381;for(const ch of 'gne26|'+code)h=((h<<5)+h+ch.charCodeAt(0))>>>0;return h.toString(36).toUpperCase().slice(-4).padStart(4,'0')};
+  const stampTok=code=>{let h=2166136261;for(const ch of 'gne26·popup·'+code+'·k7'){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;h=Math.imul(h,3266489909);h^=h>>>16;h>>>=0;const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let o='';for(let k=0;k<4;k++){o+=A[h&31];h>>>=5}return o};
   return {K,get,set,config,saveConfig,companies,company,booths,blockIdx,kstNow,stampTok,
     me:()=>get(K.me,null), saveMe:m=>set(K.me,m),
     log:()=>get(K.log,[]), addLog:e=>{const l=get(K.log,[]);l.push(Object.assign({t:Date.now()},e));set(K.log,l)},

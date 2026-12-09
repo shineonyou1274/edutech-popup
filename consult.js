@@ -57,7 +57,7 @@ const css=`
 .kxchips button.on{background:var(--ink,#2B3566);border-color:var(--ink,#2B3566);color:#fff}
 .kxrow{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:16px}
 #kxBan{position:fixed;left:10px;right:10px;top:10px;z-index:90;background:var(--coral,#E57B73);color:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 8px 24px rgba(27,33,66,.35);display:none;font-weight:800;word-break:keep-all}
-#kxBan.on{display:block}#kxBan small{display:block;font-weight:600;font-size:12px;opacity:.92;margin-top:2px}
+#kxBan.on{display:block}body.adm #kxBan{display:none!important}.kxad .q .ctl select{max-width:100%}.kxad .q .ctl input[type=time]{width:128px!important}#kxBan small{display:block;font-weight:600;font-size:12px;opacity:.92;margin-top:2px}
 .kxad .q{border:1.5px solid var(--line,#ddd);border-radius:12px;padding:10px;margin-bottom:8px;background:#fff}
 .kxad .q.wait{border-color:var(--coral,#E57B73);background:#fff8f6}
 .kxad .q .h{display:flex;justify-content:space-between;gap:8px;font-weight:800}
@@ -76,7 +76,7 @@ ban.onclick=()=>{ban.classList.remove('on');E().go&&E().go('home');setTimeout(()
 let mine=[],unsub=null,seen={};
 try{seen=JSON.parse(localStorage.getItem('expo26_cxseen')||'{}')}catch(e){}
 function listen(){if(unsub||!X.ok||!X.uid||!X.consults)return;
-  unsub=X.consults.mine(list=>{mine=list.sort((a,b)=>b.t-a.t);
+  unsub=X.consults.mine(list=>{const O={ok:0,wait:1,no:2,done:3,cancel:4};mine=list.sort((a,b)=>(O[a.status]-O[b.status])||b.t-a.t);
     mine.forEach(r=>{const k=r.id+':'+r.status+':'+(r.booth||'')+(r.at||'');
       if((r.status==='ok'||r.status==='no')&&seen[r.id]!==k){seen[r.id]=k;localStorage.setItem('expo26_cxseen',JSON.stringify(seen));notify(r)}});
     renderHome()})}
@@ -130,8 +130,8 @@ function openForm(kind,cid){
   $('#kxSh').innerHTML=`<h2>${kind==='company'?'업체 골라 상담 예약':'운영진에게 맡기기'}</h2>
   <p class="p">${kind==='company'?'운영진이 업체 담당자를 예약 상담석으로 불러 드려요.':'고민만 알려 주세요. 운영진이 맞는 업체와 자리를 연결해 드려요.'}</p>
   ${kind==='company'?`<label>상담할 서비스</label><select id="kxCo"><option value="">고르기</option>
-    <optgroup label="${dayLbl(day)} 시연 없는 업체">${comps.filter(c=>!demoToday.has(c.id)).map(opt).join('')}</optgroup>
-    <optgroup label="${dayLbl(day)} 시연 중인 업체">${comps.filter(c=>demoToday.has(c.id)).map(opt).join('')}</optgroup></select>`
+    <optgroup label="${dayLbl(day)} 시연 부스가 없는 업체 (상담으로 만나요)">${comps.filter(c=>!demoToday.has(c.id)).map(opt).join('')}</optgroup>
+    <optgroup label="${dayLbl(day)} 시연 부스도 있는 업체">${comps.filter(c=>demoToday.has(c.id)).map(opt).join('')}</optgroup></select>`
   :`<label>어떤 고민인가요? (여러 개 가능)</label><div class="kxchips" id="kxTp">${TOPICS.map(t=>`<button data-t="${t}">${t}</button>`).join('')}</div>`}
   <label>희망 시간 · ${dayLbl(day)}</label><div class="kxchips" id="kxWt">${(day===today()?['지금 바로']:[]).concat(slots).map(t=>`<button data-w="${t}">${t}</button>`).join('')||'<span class="p">오늘 상담 시간이 끝났어요</span>'}</div>
   <label>한 줄 메모 (선택)</label><input id="kxMemo" maxlength="60" placeholder="예: 중2 수학, 도입 비용이 궁금해요">
