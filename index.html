@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#FBF6EC">
+<meta name="description" content="2026 경남 에듀테크 시연 및 설명회 · 부스 지도, 키워드로 부스 찾기, 스탬프와 자판기, 1:1 상담 예약">
+<meta property="og:type" content="website">
+<meta property="og:title" content="에듀테크 팝업스토어 · 2026 경남 에듀테크 시연 및 설명회">
+<meta property="og:description" content="12.14(월)~15(화) 창원컨벤션센터 제3전시장 · 부스 지도, 스탬프, 자판기, 1:1 상담 예약">
+<meta property="og:image" content="https://shineonyou1274.github.io/edutech-popup/assets/og.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FBF6EC'/%3E%3Cpath d='M8 16h48v10a6 6 0 01-12 0 6 6 0 01-12 0 6 6 0 01-12 0 6 6 0 01-12 0z' fill='%23D97C73'/%3E%3Cpath d='M20 16h12v10a6 6 0 01-12 0zM44 16h12v10a6 6 0 01-12 0z' fill='%23fff'/%3E%3Ccircle cx='32' cy='44' r='11' fill='%232B3566'/%3E%3Cpath d='M26 44h12M32 38v12' stroke='%23FBF6EC' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="manifest" href="manifest.json">
+
 <title>에듀테크 팝업스토어 · 2026 경남 에듀테크 시연 및 설명회</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gaegu:wght@400;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -772,6 +781,29 @@ td.n{font:700 12.5px var(--mono);text-align:right}
 
 .mb-ring b{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
 .mb-ring b small{margin-top:2px}
+
+/* 스탬프 쾅 연출 */
+#stampFx{position:fixed;inset:0;z-index:150;display:none;align-items:center;justify-content:center;pointer-events:none}
+#stampFx.on{display:flex}
+#stampFx .sf{width:170px;height:170px;border-radius:50%;border:5px solid #d9635a;color:#d9635a;background:rgba(255,246,243,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-12deg);animation:sfIn 1.1s cubic-bezier(.2,1.6,.4,1) both;box-shadow:0 0 0 6px rgba(255,246,243,.92),0 0 0 8px #d9635a inset}
+#stampFx .sf b{font:400 44px var(--pop);line-height:1}
+#stampFx .sf span{font:700 22px var(--mono);margin-top:4px}
+#stampFx .sf i{font:700 10px var(--mono);font-style:normal;letter-spacing:2px;margin-top:6px}
+@keyframes sfIn{0%{transform:rotate(-30deg) scale(2.6);opacity:0}22%{transform:rotate(-12deg) scale(.92);opacity:1}32%{transform:rotate(-12deg) scale(1.04)}40%,78%{transform:rotate(-12deg) scale(1);opacity:1}100%{transform:rotate(-12deg) scale(1.08);opacity:0}}
+/* 코인이 있으면 자판기 타일이 살짝 뜀 */
+.st-tile.ready{animation:tlPulse 1.6s ease-in-out infinite}
+.st-tile.ready::after{content:"COIN";position:absolute;left:13px;top:12px;font:800 10px var(--mono);letter-spacing:1.5px;background:#fff;color:var(--coral2);border-radius:6px;padding:3px 7px}
+@keyframes tlPulse{0%,100%{transform:none}50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.st-tile.ready{animation:none}#stampFx .sf{animation-duration:.01s}}
+
+.f .fd{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
+#app .gc::before{width:5px;top:0;bottom:0;border-radius:5px 0 0 6px}
+#app .gc{padding-left:9px}
+.lgh{display:flex;align-items:center;gap:7px;font-weight:800;font-size:13.5px;color:var(--ink);margin:14px 16px 6px}
+.lgh:first-child{margin-top:4px}
+.lgh i{width:10px;height:10px;border-radius:50%}
+
+#app .gc .vs{right:1px;top:1px;width:21px;height:21px;font-size:9px}
 </style>
 </head>
 <body>
@@ -802,7 +834,7 @@ el.addEventListener('click',function(e){if(!rang){rang=true;chime()}if(e.target.
     <div class="st-awn"></div>
     <div class="st-credit"><span class="by">주최</span><img id="logo" src="assets/gne_logo.png" alt="경상남도교육청"><span class="ic-row"><button id="howBtn" class="icb" aria-label="이용법" title="이용법">?</button><button id="sndBtn" class="icb" aria-label="효과음 켜기/끄기" title="효과음"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path class="wave" d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/><path class="mute" d="M17 9l5 6M22 9l-5 6"/></svg></button></span></div>
     <div class="hero st-title">
-      <div class="k">EDUTECH POP-UP STORE<span class="open">OPEN</span></div>
+      <div class="k">EDUTECH POP-UP STORE<span class="open" id="openTag">OPEN</span></div>
       <h1>에듀테크 <em>팝업스토어</em></h1>
       <div class="m"><b>2026 경남 에듀테크 시연 및 설명회</b><br>12.14(월)~15(화) 10:00~17:00 · 창원컨벤션센터 제3전시장</div>
     </div>
@@ -812,7 +844,7 @@ el.addEventListener('click',function(e){if(!rang){rang=true;chime()}if(e.target.
   <!-- 홈: 가게 진열창. 한 화면에 큰 버튼 4개, 나머지는 서랍 속 -->
   <section id="v-home">
     <div class="st-win">
-      <button class="st-tile a" id="tlMap"><i class="gl map"><b></b><b></b><b></b><b></b><b></b><b></b></i><span class="t">부스 지도</span><span class="s">28곳 + 상담 6곳 한눈에</span></button>
+      <button class="st-tile a" id="tlMap"><i class="gl map"><b></b><b></b><b></b><b></b><b></b><b></b></i><span class="t">부스 지도</span><span class="s" id="tlMapS">28곳 + 상담 6곳 한눈에</span></button>
       <button class="st-tile b" id="tlPick"><i class="gl chips"><b></b><b></b><b></b></i><span class="t">키워드로 찾기</span><span class="s">고르기만 하면 돼요</span></button>
       <button class="st-tile c" id="tlVend"><i class="gl can"></i><span class="t">캔디 자판기</span><span class="s" id="tlCandy">캔디 0개 · 코인 0개</span></button>
       <button class="st-tile d" id="tlCons"><i class="gl talk"><b></b><b></b></i><span class="t">1:1 상담 예약</span><span class="s">상담 코너 B-1~B-6</span></button>
@@ -851,7 +883,7 @@ el.addEventListener('click',function(e){if(!rang){rang=true;chime()}if(e.target.
   <!-- 지도 -->
   <section id="v-map" class="hide">
     <div class="mtools">
-      <div class="seg"><button data-mode="grid" class="on">한눈 지도</button><button data-mode="map">거리 지도</button><button data-mode="list">목록</button></div>
+      <div class="seg"><button data-mode="grid" class="on">지도</button><button data-mode="list">목록</button></div>
       <div class="zoom hide" id="zoomBox"><button id="zOut" aria-label="축소">−</button><button id="zIn" aria-label="확대">+</button><button class="w" id="zFit">맞춤</button></div>
     </div>
     <div class="filters" id="filters"></div>
@@ -860,7 +892,7 @@ el.addEventListener('click',function(e){if(!rang){rang=true;chime()}if(e.target.
       <div class="mapbox">
         <div class="maphead"><div class="t"><u>제3전시장 배치도</u></div><div class="legend"><span><i style="background:var(--teal)"></i>팝업 매장</span><span><i style="background:var(--coral2)"></i>상담 코너</span></div></div>
         <div class="mapscroll" id="mapScroll"><div class="plan" id="plan"></div></div>
-        <div class="mapnote"><span>매장을 누르면 소개가 펼쳐져요</span><span>월·화 같은 자리</span></div>
+        <div class="mapnote"><span>부스를 누르면 소개가 펼쳐져요</span><span>월·화 같은 자리</span></div>
       </div>
     </div>
     <div id="listView" class="list hide"></div>
@@ -911,7 +943,7 @@ el.addEventListener('click',function(e){if(!rang){rang=true;chime()}if(e.target.
   <button data-go="home" class="on">홈<i>POP-UP</i></button>
   <button data-go="map">지도<i>MAP</i></button>
   <button data-go="gacha" id="navGacha">자판기<i>EVENT</i></button>
-  <button data-go="my">쪽지함<i>MY</i></button>
+  <button data-go="my">내 스탬프<i>MY</i></button>
 </nav>
 
 <div class="ov" id="ov"></div>
@@ -922,19 +954,20 @@ el.addEventListener('click',function(e){if(!rang){rang=true;chime()}if(e.target.
 <div id="howOv"><div class="hw"><div class="k">이렇게 즐겨요</div>
 <ol><li><b>1</b><span>부스 QR을 찍으면 <em>캔디 스티커</em></span></li><li><b>2</b><span>10초 <em>체험 쪽지</em>를 남기면 캔디 하나 더</span></li><li><b>3</b><span>캔디 <i id="howN">5</i>개마다 <em>자판기</em> 한 번</span></li><li><b>4</b><span>나가기 전 <em>설문</em>하면 경품 추첨</span></li></ol>
 <div class="ex">더 묻고 싶은 업체는 <em>1:1 상담 예약</em></div><button id="howX">확인</button></div></div>
+<div id="stampFx"></div>
 <div class="toast" id="toast"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="data.js?v=12100644"></script>
-<script src="intro.js?v=12100644"></script>
-<script src="sync.js?v=12100644"></script>
-<script src="app.js?v=12100644"></script>
-<script src="admin.js?v=12100644"></script>
-<script src="consult.js?v=12100644"></script>
-<script src="chat.js?v=12100644"></script>
-<script src="pick.js?v=12100644"></script>
+<script src="data.js?v=12100746"></script>
+<script src="intro.js?v=12100746"></script>
+<script src="sync.js?v=12100746"></script>
+<script src="app.js?v=12100746"></script>
+<script src="admin.js?v=12100746"></script>
+<script src="consult.js?v=12100746"></script>
+<script src="chat.js?v=12100746"></script>
+<script src="pick.js?v=12100746"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
 </body>
 </html>

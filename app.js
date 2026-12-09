@@ -6,7 +6,12 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const LEVELS=['초등','중등','고등','특수','유치원','기타'];
 const ZC={demo:'#3FA9A8',consult:'#E57B73'};
 const PAL=['#E8798A','#3FA9A8','#46558F','#E57B73'];
-const tagColor=t=>PAL[Math.abs([...String(t)].reduce((a,c)=>a+c.charCodeAt(0),0))%PAL.length];
+/* 분류 순서와 색: 전과목 → 교과 → 독서·마음 → 정보·코딩 → 평가 → 콘텐츠·협업 → 업무·클라우드 → 기기 */
+const TAG_GROUPS=[['전과목',['전과목'],'#E8A93A'],['교과',['수학','영어','과학','음악'],'#5B8DD6'],['독서·마음',['독서','사회정서'],'#6FAE45'],['정보·코딩',['정보·코딩'],'#9B7BD4'],['평가',['평가'],'#E0685F'],['콘텐츠·협업',['콘텐츠제작','협업·퀴즈'],'#E8798A'],['업무·클라우드',['업무','클라우드'],'#3FA9A8'],['기기',['하드웨어'],'#8A8FA8'],['기타',['추가신청'],'#B9BED3']];
+const TAG_ORDER=TAG_GROUPS.flatMap(g=>g[1]);
+const tagGroup=t=>TAG_GROUPS.find(g=>g[1].includes(t))||TAG_GROUPS[TAG_GROUPS.length-1];
+const tagColor=t=>tagGroup(t)[2];
+const tagRank=t=>{const i=TAG_ORDER.indexOf(t);return i<0?99:i};
 
 /* ---------- 업체 소개 ---------- */
 let INTRO={};
@@ -40,6 +45,9 @@ function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clea
 let AC=null;
 const SND={get on(){try{return localStorage.getItem('expo26_sound')!=='0'}catch(e){return true}},set(v){try{localStorage.setItem('expo26_sound',v?'1':'0')}catch(e){}}};
 function beep(seq){if(!SND.on||!window.ExpoTone)return;let t=0;window.ExpoTone(seq.map(([f,d])=>{const x=[f,t,d+.09];t+=d;return x}))}
+const SFX={stamp:[[880,.07],[1318.5,.14]],coin:[[1568,.07],[2093,.16]],note:[[988,.08],[1174.7,.13]],push:[[660,.06],[880,.09]],rattle:[[300,.07],[340,.07],[300,.07]],drop:[[130,.12],[95,.18]],win:[[523.25,.09],[659.25,.09],[783.99,.09],[1046.5,.12],[1318.5,.34]],lose:[[440,.13],[392,.22]],again:[[659.25,.08],[880,.08],[659.25,.08],[880,.16]],ok:[[783.99,.08],[1046.5,.16]]};
+const sfx=n=>beep(SFX[n]||[]);
+const buzz=p=>{try{if(SND.on&&navigator.vibrate)navigator.vibrate(p)}catch(e){}};
 function sparkle(x,y,n=18){x=x??innerWidth/2;y=y??innerHeight/2;
   for(let i=0;i<n;i++){const s=document.createElement('i');s.className='spark';const a=Math.random()*Math.PI*2,r=60+Math.random()*90;
     s.style.cssText=`left:${x}px;top:${y}px;background:${PAL[i%4]};--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r}px;border-radius:${i%3?'50%':'2px'}`;
@@ -59,7 +67,7 @@ function crossNote(b){
   const other=B.dates.find(d=>d.iso!==day), cur_=B.dates.findIndex(d=>d.iso===day), oi=B.dates.findIndex(d=>d.iso===other.iso);
   const ob=S.booths(other.iso).find(x=>x.cid===b.cid); if(!ob)return '';
   const when=oi<cur_?'어제':'내일';
-  if(b.type==='consult'&&ob.type==='demo')return oi<cur_?`어제 시연 놓쳤다면 오늘 ${b.code}에서 만나요`:`내일은 ${ob.code} 시연 매장에서도 만나요`;
+  if(b.type==='consult'&&ob.type==='demo')return oi<cur_?`어제 시연 놓쳤다면 오늘 ${b.code}에서 만나요`:`내일은 ${ob.code} 시연 부스에서도 만나요`;
   if(b.type==='demo'&&ob.type==='consult')return `${when}(${other.label}) ${ob.code} 상담 코너에서도 만나요`;
   return '';
 }
@@ -95,7 +103,9 @@ function renderHome(){
   $('#surveyStripSub').textContent=me.raffleNo?'응모 완료!':'나가기 전에 꼭!';
   $('#surveyStripOk').textContent=me.raffleNo?'DONE':'GO';
   $('#quizCtaSub').textContent=me.course&&me.course.flavor!=='pick'?`내 맛: ${me.course.flavor}`:'질문 5개 추천 코스';
-  {const tc=$('#tlCandy');if(tc)tc.textContent=`캔디 ${tot}개 · 코인 ${ck}개`;const cn=$('#courseNone');if(cn)cn.classList.toggle('hide',!!(me.course&&me.course.day===day))}
+  {const tc=$('#tlCandy');if(tc)tc.textContent=ck?`코인 ${ck}개! 뽑으러 가요`:`캔디 ${tot}개 · ${left}개 더 모으면 코인`;const tv=$('#tlVend');if(tv)tv.classList.toggle('ready',ck>0&&!spinCap());
+   const ob=S.booths(day).filter(b=>b.c),vd=ob.filter(b=>me.stamps[key(day,b.code)]).length,tm=$('#tlMapS');if(tm)tm.textContent=vd?`${vd}곳 방문 · ${ob.length-vd}곳 남았어요`:'28곳 + 상담 6곳 한눈에';
+   const tg=$('#openTag');if(tg){const d0=B.dates[0].iso,d1=B.dates[B.dates.length-1].iso;tg.textContent=today<d0?('D-'+Math.round((Date.parse(d0)-Date.parse(today))/864e5)):(today>d1?'THANK YOU':'OPEN')}const cn=$('#courseNone');if(cn)cn.classList.toggle('hide',!!(me.course&&me.course.day===day))}
   // 코스
   const cr=me.course&&me.course.day===day?me.course:null;
   $('#courseWrap').classList.toggle('hide',!cr);
@@ -140,12 +150,12 @@ function boothMatch(b){
 }
 function renderFilters(){
   const tags=[...new Set(S.booths(day).filter(b=>b.c).map(b=>b.c.tag))];
-  const order=B.tags.filter(t=>tags.includes(t));
+  const order=tags.slice().sort((x,y)=>tagRank(x)-tagRank(y));
   if(!['all','consult','course'].includes(filter)&&!order.includes(filter))filter='all';
   const hasCourse=me.course&&me.course.day===day;
   if(filter==='course'&&!hasCourse)filter='all';
   $('#filters').innerHTML=`<button class="f ${filter==='all'?'on':''}" data-f="all">전체</button>`+(hasCourse?`<button class="f crs ${filter==='course'?'on':''}" data-f="course">내 코스</button>`:'')+
-    `<button class="f cons ${filter==='consult'?'on':''}" data-f="consult">상담 코너</button>`+order.map(t=>`<button class="f ${filter===t?'on':''}" data-f="${t}">${t}</button>`).join('');
+    `<button class="f cons ${filter==='consult'?'on':''}" data-f="consult">상담 코너</button>`+order.map(t=>`<button class="f ${filter===t?'on':''}" data-f="${t}"><i class="fd" style="background:${tagColor(t)}"></i>${t}</button>`).join('');
   $$('#filters .f').forEach(b=>b.onclick=()=>{filter=b.dataset.f;renderMap()});
 }
 function fitZoom(){const w=($('#mapScroll').clientWidth||360)-16;return w/F.w}
@@ -216,11 +226,13 @@ function renderGrid(){
   $$('#gridView [data-open]').forEach(x=>x.onclick=()=>{const b=bs.find(y=>y.code===x.dataset.open);if(b&&b.c)openBooth(b.code);else toast('이 자리는 곧 공개돼요')});
 }
 function renderList(){
-  const bs=S.booths(day).filter(b=>b.c&&boothMatch(b)).sort((a,b)=>(a.type===b.type?0:a.type==='consult'?-1:1)||(+a.code.slice(2))-(+b.code.slice(2)));
+  const bs=S.booths(day).filter(b=>b.c&&boothMatch(b)).sort((a,b)=>(a.type===b.type?0:a.type==='consult'?1:-1)||(a.type==='demo'?tagRank(a.c.tag)-tagRank(b.c.tag):0)||(+a.code.slice(2))-(+b.code.slice(2)));
+  let lastG=null;
   $('#listView').innerHTML=bs.map(b=>{const i=introOf(b.c),st=me.stamps[key(day,b.code)],cons=b.type==='consult';
-    return `<button class="shop ${cons?'cons':''}" data-open="${b.code}"><div class="awning ${cons?'coral':''} sm"></div><div class="bd"><span class="code">${b.code}</span><div style="min-width:0">
+    const g=cons?'상담 코너':tagGroup(b.c.tag)[0],gc=cons?'#E0685F':tagGroup(b.c.tag)[2],head=g!==lastG?`<div class="lgh"><i style="background:${gc}"></i>${g}</div>`:'';lastG=g;
+    return head+`<button class="shop ${cons?'cons':''}" data-open="${b.code}"><div class="awning ${cons?'coral':''} sm"></div><div class="bd"><span class="code">${b.code}</span><div style="min-width:0">
     <div class="sv">${esc(b.c.service)}</div><div class="co">${esc(b.c.company)}</div><div class="one">${esc(i.intro)}</div>
-    <div class="tags">${cons?'<span class="tag c">오늘도 여기 있어요 · 반짝이 캔디</span>':''}${crossNote(b)?`<span class="tag c">${esc(crossNote(b))}</span>`:''}<span class="tag t">${esc(b.c.tag)}</span>${i.target?`<span class="tag">${esc(i.target)}</span>`:''}${st?'<span class="tag st">캔디 받음</span>':''}</div></div></div></button>`}).join('')||`<div class="empty" style="margin:0">곧 매장이 채워져요</div>`;
+    <div class="tags">${cons?'<span class="tag c">오늘도 여기 있어요 · 반짝이 캔디</span>':''}${crossNote(b)?`<span class="tag c">${esc(crossNote(b))}</span>`:''}<span class="tag t">${esc(b.c.tag)}</span>${i.target?`<span class="tag">${esc(i.target)}</span>`:''}${st?'<span class="tag st">캔디 받음</span>':''}</div></div></div></button>`}).join('')||`<div class="empty" style="margin:0">곧 부스이 채워져요</div>`;
   $$('#listView [data-open]').forEach(x=>x.onclick=()=>openBooth(x.dataset.open));
 }
 function renderMap(){renderFilters();renderGrid();renderPlan();renderList()}
@@ -245,7 +257,7 @@ window.addEventListener('popstate',()=>{const t=NAV.pop();if(t){try{t.close()}ca
   if(view!=='home'){go('home',true);return}
   if(navStale>0){navStale--;if(navStale>0){try{history.back()}catch(e){}}}});
 
-/* ---------- 매장 상세 (소개 카드) ---------- */
+/* ---------- 부스 상세 (소개 카드) ---------- */
 let cur=null;
 function openBooth(code){
   const b=S.booths(day).find(x=>x.code===code); if(!b||!b.c)return;
@@ -255,7 +267,7 @@ function openBooth(code){
   const sh=$('#sheet');
   sh.innerHTML=`<div class="awning ${cons?'coral':''}"></div><button class="x" id="shX" aria-label="닫기">×</button>
   <div class="sh">
-    <div class="zone ${cons?'c':''}">${cons?'단골 상담 코너':'오늘의 팝업 매장'} · ${dObj().label} ${dObj().dowKo}</div>
+    <div class="zone ${cons?'c':''}">${cons?'상담 코너':'시연 부스'} · ${dObj().label} ${dObj().dowKo}</div>
     <span class="dcode ${cons?'c':''}">${code}</span>
     <div class="dsv">${esc(c.service)}</div>
     <div class="dco">${esc(c.company)}</div>
@@ -291,11 +303,12 @@ function openBooth(code){
     S.addLog({type:on?'consult':'unconsult',uid:me.uid,day,code,cid:c.id});toast(on?'상담 희망을 전했어요':'취소했어요');openBooth(code);renderAll(true)};
   if(C.leadOn)bindLead(c,lead);
 }
+function stampFx(code){const el=$('#stampFx');if(!el)return;el.innerHTML=`<div class="sf"><b>방문</b><span>${esc(code)}</span><i>2026 EDUTECH</i></div>`;el.classList.remove('on');void el.offsetWidth;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),1150)}
 function giveCandy(b,e){
   const k=key(day,b.code);me.stamps[k]={t:Date.now(),cid:b.c.id};save();
   S.addLog({type:'visit',uid:me.uid,day,code:b.code,cid:b.c.id});
-  const r=e&&e.target.getBoundingClientRect();sparkle(r?r.left+r.width/2:null,r?r.top:null,22);beep([[784,.1],[988,.1],[1318,.18]]);
-  const tot=candies(),n=cfg().stampsPerSpin;
+  const r=e&&e.target.getBoundingClientRect();sparkle(r?r.left+r.width/2:null,r?r.top:null,22);
+  const tot=candies(),n=cfg().stampsPerSpin;stampFx(b.code);buzz(35);sfx('stamp');if(tot%n===0)setTimeout(()=>sfx('coin'),380);
   toast(tot%n===0?`캔디 ${tot}개! ${evName()} 코인이 나왔어요`:'캔디 스티커 쏙!');
   openBooth(b.code);renderAll(true);
   const demoN=Object.keys(me.stamps).filter(x=>x.startsWith(day)&&!isCons(x)).length;
@@ -337,7 +350,7 @@ function bindNote(k,c){
     if(!Object.values(draft).some(v=>Array.isArray(v)?v.length:v))return toast('하나만 골라 주셔도 충분해요');
     const first=!me.reviews[k];
     me.reviews[k]={a:draft,cid:c.id,t:Date.now()};save();
-    S.addLog({type:first?'review':'review-edit',uid:me.uid,day,code:k.split('|')[1],cid:c.id,a:draft});
+    S.addLog({type:first?'review':'review-edit',uid:me.uid,day,code:k.split('|')[1],cid:c.id,a:draft});sfx('note');buzz(25);
     const r=e.target.getBoundingClientRect();sparkle(r.left+r.width/2,r.top,16);beep([[660,.1],[990,.16]]);
     toast(first&&cfg().reviewBonus?'쪽지 고마워요! 보너스 캔디 +1':'쪽지 고마워요!');openBooth(k.split('|')[1]);renderAll(true)};
 }
@@ -412,15 +425,15 @@ $('#spinBtn').onclick=async()=>{
   if(busy||!coins()||spinCap())return;busy=true;$('#spinBtn').disabled=true;$('#vmPush').disabled=true;$('#prize').classList.remove('on');
   const c=cfg(),pz=S.prizeList(c),pname=await drawPrize(),p={name:pname},idx=Math.max(0,pz.findIndex(x=>x.name===pname));
   const finish=()=>{busy=false;me.spins.push({t:Date.now(),prize:p.name,day,style:c.eventStyle,test:TESTMODE||undefined});save();S.addLog({type:'spin',uid:me.uid,day,prize:p.name});
-    $('#prizeP').textContent=p.name;{const ps=$('#prizeS'),ng=p.name==='한 번 더!'||p.name===c.consolName;if(ps)ps.textContent=p.name==='한 번 더!'?'코인이 하나 더 생겼어요. 한 번 더 눌러 보세요':(ng?'부스를 더 돌면 또 뽑을 수 있어요':'운영 부스에서 이 화면을 보여 주세요')}$('#prize').classList.add('on');setTimeout(()=>{try{$('#prize').scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}},80);const r=$('#prize').getBoundingClientRect();sparkle(r.left+r.width/2,r.top+20,26);beep([[523,.1],[659,.1],[784,.1],[1046,.25]]);renderGacha();renderHome()};
+    $('#prizeP').textContent=p.name;{const ps=$('#prizeS'),ng=p.name==='한 번 더!'||p.name===c.consolName;if(ps)ps.textContent=p.name==='한 번 더!'?'코인이 하나 더 생겼어요. 한 번 더 눌러 보세요':(ng?'부스를 더 돌면 또 뽑을 수 있어요':'운영 부스에서 이 화면을 보여 주세요')}$('#prize').classList.add('on');setTimeout(()=>{try{$('#prize').scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}},80);const r=$('#prize').getBoundingClientRect();{const ng=p.name===c.consolName;if(p.name==='한 번 더!')sfx('again');else if(ng)sfx('lose');else{sfx('win');buzz([60,40,60,40,120]);sparkle(r.left+r.width/2,r.top+20,34)}}renderGacha();renderHome()};
   if(c.eventStyle==='roulette'){$('#prizeK').textContent='룰렛 선물';const seg=360/pz.length;rot=rot-rot%360+360*6+(360-(idx*seg+seg/2));$('#wheel').style.transform=`rotate(${rot}deg)`;setTimeout(finish,4300);return}
   const vm=$('#vm'),cans=$$('#dome .can'),ci=Math.floor(Math.random()*cans.length),can=cans[ci],out=$('#outcap'),cn=CANS[ci];
   out.className='vm-can'+(cn[3]?' lt':'');out.style.setProperty('--c',cn[2]);out.textContent=cn[1];void out.offsetWidth;
   $('#vmPush').disabled=true;$('#vmMsg').textContent='덜컹, 캔이 내려와요';$('#prizeK').textContent=`${cn[0]} ${cn[1]}맛 캔 속 선물`;
-  vm.classList.add('go');beep([[660,.06],[880,.08]]);
-  setTimeout(()=>{can&&can.classList.add('pick');beep([[300,.08],[340,.08],[300,.08]])},450);
+  vm.classList.add('go');sfx('push');buzz(20);
+  setTimeout(()=>{can&&can.classList.add('pick');sfx('rattle')},450);
   setTimeout(()=>{if(can){can.classList.remove('pick');can.classList.add('gone')}},950);
-  setTimeout(()=>{vm.classList.remove('go');out.classList.add('drop');vm.classList.add('thud');beep([[130,.12],[95,.16]])},1400);
+  setTimeout(()=>{vm.classList.remove('go');out.classList.add('drop');vm.classList.add('thud');sfx('drop');buzz([40,30,60])},1400);
   setTimeout(()=>{vm.classList.remove('thud');finish()},2300);
 };
 $('#vmPush').onclick=()=>$('#spinBtn').click();
@@ -429,7 +442,7 @@ $('#vmPush').onclick=()=>$('#spinBtn').click();
 /* ---------- 스페셜 캔: 설문 → 추첨 응모 ---------- */
 let sAns={};
 function renderSpecial(){
-  const c=cfg(),el=$('#specialIn');
+  const c0=cfg(),c=Object.assign({},c0,{surveyMode:(c0.surveyMode==='external'&&!c0.surveyUrl)?'inapp':c0.surveyMode}),el=$('#specialIn');
   if(me.raffleNo){el.innerHTML=`<div class="t" style="text-align:center">스페셜 캔 오픈!</div><div class="spcap"></div><div style="text-align:center"><div class="lbl">추첨 응모 번호</div><div style="font:400 34px var(--pop);color:var(--coral2)">${esc(me.raffleNo)}</div><div class="small">응모 완료. 당첨되면 현장에서 알려 드려요.</div></div>`;return}
   const step=me.surveyDone?2:1;
   let h=`<div class="t">스페셜 캔</div><div class="small" style="margin-top:2px">설문에 참여하면 경품 추첨에 응모돼요. 나가기 전에 1분!</div>
@@ -437,7 +450,7 @@ function renderSpecial(){
   if(step===1){
     if(c.surveyMode==='external'){
       h+=`<button class="btn n" id="svGo" ${c.surveyUrl?'':'disabled'}>${c.surveyUrl?'설문 하러 가기 ↗':'설문 링크를 곧 열어요'}</button>
-      <label class="check" style="margin-top:10px"><input type="checkbox" id="svDone"> 설문 제출했어요</label>`;
+      <label class="check" style="margin-top:10px"><input type="checkbox" id="svDone" ${me.surveyOpened?'':'disabled'}> 설문 제출했어요${me.surveyOpened?'':' <span class="small" style="margin:0">(설문을 연 뒤에 체크돼요)</span>'}</label>`;
     }else{
       h+=c.surveyQs.map(q=>`<div class="sq"><div class="qt">${esc(q.title)}${q.required?'':' <span class="small">(선택)</span>'}</div>${
         q.type==='scale5'?`<div class="scale" data-q="${q.id}">${[1,2,3,4,5].map(n=>`<button data-v="${n}" class="${sAns[q.id]===n?'on':''}">${n}</button>`).join('')}</div>`:
@@ -445,14 +458,14 @@ function renderSpecial(){
         `<textarea class="inp" data-q="${q.id}" maxlength="200">${esc(sAns[q.id]||'')}</textarea>`}</div>`).join('')+`<button class="btn n" id="svSubmit" style="margin-top:14px">설문 제출</button>`;
     }
   }else{
-    h+=`<div class="fld"><input class="inp" id="rfName" maxlength="12" placeholder="이름 또는 닉네임 (선택)" value="${esc(me.name)}"></div>
+    h+=`<div class="fld"><input class="inp" id="rfName" maxlength="12" placeholder="이름 또는 닉네임" value="${esc(me.name)}"></div>
       <div class="fld" style="margin-top:6px"><input class="inp" id="rfTel" inputmode="tel" placeholder="연락처 (선택 · 당첨 안내에만 사용)"></div>
       <div class="small">추첨 연락처는 당첨 안내에만 쓰고 행사 후 파기해요. 업체에는 절대 가지 않아요.</div>
       <button class="btn c" id="rfBtn" style="margin-top:10px">스페셜 캔 열고 응모하기</button>`;
   }
   el.innerHTML=h;
   if(step===1&&c.surveyMode==='external'){
-    if(c.surveyUrl)$('#svGo').onclick=()=>window.open(c.surveyUrl,'_blank','noopener');
+    if(c.surveyUrl)$('#svGo').onclick=()=>{window.open(c.surveyUrl,'_blank','noopener');me.surveyOpened=true;save();setTimeout(renderSpecial,400)};
     $('#svDone').onchange=e=>{if(e.target.checked){me.surveyDone=true;save();S.addLog({type:'survey',uid:me.uid,day,mode:'external'});renderSpecial();renderHome()}};
   }
   if(step===1&&c.surveyMode==='inapp'){
@@ -465,7 +478,7 @@ function renderSpecial(){
   if(step===2)$('#rfBtn').onclick=e=>{const name=$('#rfName').value.trim();if(!name)return toast('이름이나 닉네임을 적어 주세요');
     const list=S.raffle();const no='R-'+String(list.length+1).padStart(4,'0');
     list.push({no,uid:me.uid,name,level:me.level,tel:$('#rfTel').value.trim(),day,t:Date.now(),test:false});S.saveRaffle(list);
-    me.raffleNo=no;me.name=me.name||name;save();const r=e.target.getBoundingClientRect();sparkle(r.left+r.width/2,r.top,30);beep([[523,.1],[784,.1],[1046,.3]]);renderSpecial();renderHome()};
+    me.raffleNo=no;me.name=me.name||name;save();const r=e.target.getBoundingClientRect();sparkle(r.left+r.width/2,r.top,30);sfx('win');renderSpecial();renderHome()};
 }
 
 /* ---------- 내 쪽지함 ---------- */
@@ -516,12 +529,12 @@ const QZ=[
  {id:'n',q:'오늘 시간은 얼마나?',o:[['3','가볍게 3곳'],['5','넉넉히 5곳']]}
 ];
 const FLAV={
- lesson:['수업 반짝 민트맛','오늘 바로 수업에 넣을 도구를 찾는 타입. 교과 코스웨어 매장부터 들러 보세요.','#3FA9A8'],
- eval:['채점 해방 레몬맛','평가와 피드백을 가볍게 만들고 싶은 타입. 서·논술형 평가 매장이 기다려요.','#E8798A'],
+ lesson:['수업 반짝 민트맛','오늘 바로 수업에 넣을 도구를 찾는 타입. 교과 코스웨어 부스부터 들러 보세요.','#3FA9A8'],
+ eval:['채점 해방 레몬맛','평가와 피드백을 가볍게 만들고 싶은 타입. 서·논술형 평가 부스가 기다려요.','#E8798A'],
  work:['칼퇴 요정 콜라맛','문서와 기록을 줄이고 학생에게 시간을 쓰고 싶은 타입.','#46558F'],
- content:['뚝딱 크리에이터 딸기맛','발표자료·영상·디자인을 빠르게 만드는 타입. AI 콘텐츠 매장으로!','#E57B73'],
- code:['삐빅 로봇 소다맛','움직이는 걸 직접 만져 봐야 직성이 풀리는 타입. 코딩·피지컬 매장으로!','#3FA9A8'],
- heart:['마음 포근 복숭아맛','학생 마음과 읽기를 함께 챙기는 타입. 사회정서·독서 매장이 잘 맞아요.','#E8798A']
+ content:['뚝딱 크리에이터 딸기맛','발표자료·영상·디자인을 빠르게 만드는 타입. AI 콘텐츠 부스로!','#E57B73'],
+ code:['삐빅 로봇 소다맛','움직이는 걸 직접 만져 봐야 직성이 풀리는 타입. 코딩·피지컬 부스로!','#3FA9A8'],
+ heart:['마음 포근 복숭아맛','학생 마음과 읽기를 함께 챙기는 타입. 사회정서·독서 부스가 잘 맞아요.','#E8798A']
 };
 let qs={},qi=0;
 function openQuiz(){qs={};qi=0;$('#quiz').classList.add('on');renderQuiz();navPush('quiz',()=>$('#quiz').classList.remove('on'))}
@@ -542,7 +555,7 @@ function renderQuiz(){
     <div class="lbl">나의 에듀테크 캔디 맛</div>
     <div style="display:flex;align-items:center;gap:10px"><div class="flav">${esc(f[0])}</div><span class="candy big" style="--c:${f[2]};flex:0 0 auto"><b></b></span></div>
     <div class="fdesc">${esc(f[1])}</div>
-    <div class="lbl" style="margin-top:14px">${dObj().label} ${dObj().dowKo} 추천 매장 · 입구에서 가까운 순서</div>
+    <div class="lbl" style="margin-top:14px">${dObj().label} ${dObj().dowKo} 추천 부스 · 입구에서 가까운 순서</div>
     <div class="course" style="margin-top:8px">${r.map((b,i)=>`<div class="cstep"><span class="no">${i+1}</span><span class="tx"><b>${b.code} ${esc(shortSv(b.c))}</b><div>${esc(b.c.company)} · ${b.type==='consult'?'상담 코너 · ':''}${esc(introOf(b.c).features.slice(0,2).join(' · ')||b.c.tag)}</div></span></div>`).join('')}</div>
     <button class="btn c" id="qFollow" style="margin-top:12px">이 코스 따라가기</button>
     <button class="btn o" id="qAgain" style="margin-top:8px">다시 하기</button>
@@ -617,6 +630,7 @@ const qrArrive=(()=>{const m=/[?&]s=([AB]-\d+)\.([A-Z0-9]{4})/i.exec(location.se
   setTimeout(()=>{if(!b||!b.c){toast(code+' 자리는 지금 준비 중이에요');return}
     if(me.stamps[key(day,code)]){openBooth(code);toast('이미 받은 캔디예요')}else giveCandy(b)},350);return true})();
 /* 첫 인사 시트는 자동으로 띄우지 않음(들어오자마자 입력 요구 안 함) */
+addEventListener('offline',()=>toast('연결이 끊겼어요. 기록은 폰에 남고, 다시 연결되면 올라가요'));addEventListener('online',()=>toast('다시 연결됐어요'));
 window.__expo={nav:{push:navPush,pop:navPop},fold,hello,openBooth,go,openQuiz,get me(){return me},renderAll,get day(){return day},setDay(d){day=d;renderAll()},toast,save,esc,introOf,shortSv,recommend:typeof recommend==='function'?recommend:null,closeSheet};
 window.dispatchEvent(new Event('expo-ready'));
 })();

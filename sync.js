@@ -91,6 +91,7 @@ X.adminResume=async function(){ /* 새로고침해도 같은 탭이면 운영실
   if(!aapp){aapp=firebase.initializeApp(FB,'ops');aauth=aapp.auth();adb=aapp.firestore()}
   const u=await new Promise(r=>{const off=aauth.onAuthStateChanged(x=>{off();r(x)})});
   if(u&&u.email===ADMIN_EMAIL){X.admin=true;await X.adminLoad();emit();return true}return false};
+X.adminSetPassword=async function(pw){if(!aauth||!aauth.currentUser)throw new Error('login');await aauth.currentUser.updatePassword(pw)};
 X.adminLogout=async function(){X.admin=false;X.adminData=null;if(aauth)await aauth.signOut().catch(()=>{});emit()};
 X.adminLoad=async function(){
   const [us,ls,rs,ss,dr]=await Promise.all(['users','leads','raffle','surveys'].map(c=>adb.collection(c).get()).concat([adb.doc('config/draw').get()]));

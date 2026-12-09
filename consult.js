@@ -57,7 +57,7 @@ const css=`
 .kxchips button.on{background:var(--ink,#2B3566);border-color:var(--ink,#2B3566);color:#fff}
 .kxrow{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:16px}
 #kxBan{position:fixed;left:10px;right:10px;top:10px;z-index:90;background:var(--coral,#E57B73);color:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 8px 24px rgba(27,33,66,.35);display:none;font-weight:800;word-break:keep-all}
-#kxBan.on{display:block}body.adm #kxBan{display:none!important}.kxad .q .ctl select{max-width:100%}.kxad .q .ctl input[type=time]{width:128px!important}#kxBan small{display:block;font-weight:600;font-size:12px;opacity:.92;margin-top:2px}
+#kxBan.on{display:block}.kxnone{font-size:13px;font-weight:700;color:#6b7190;background:#f7f5ef;border-radius:12px;padding:11px 12px;margin:2px 0 10px;line-height:1.45}body.adm #kxBan{display:none!important}.kxad .q .ctl select{max-width:100%}.kxad .q .ctl input[type=time]{width:128px!important}#kxBan small{display:block;font-weight:600;font-size:12px;opacity:.92;margin-top:2px}
 .kxad .q{border:1.5px solid var(--line,#ddd);border-radius:12px;padding:10px;margin-bottom:8px;background:#fff}
 .kxad .q.wait{border-color:var(--coral,#E57B73);background:#fff8f6}
 .kxad .q .h{display:flex;justify-content:space-between;gap:8px;font-weight:800}
@@ -104,9 +104,10 @@ function renderHome(){
   const day=E().day||B.dates[0].iso,C=S.config();
   const act=mine.filter(r=>r.day===day&&r.status!=='cancel');
   H.innerHTML=`<div class="kx"><h3>상담 코너 B-1~B-6</h3><div class="sub">시연을 놓친 서비스도 여기서 1:1로 · ${dayLbl(day)}</div>
-  ${schedTable(day)}
+  ${(()=>{const sd=C.consultSched[day]||{},as=C.assign[day]||{};const any=Object.keys(as).some(c=>c[0]==='B'&&((sd[c]||[]).some(Boolean)||as[c]));return any?schedTable(day):'<div class="kxnone">시간대별 상담 업체는 곧 공개돼요. 예약 상담은 지금도 요청할 수 있어요.</div>'})()}
   ${C.consultOn?`<div class="kxb"><button class="kxbtn c" id="kxGo1">업체 골라 예약<small>원하는 시간에 1:1</small></button><button class="kxbtn t" id="kxGo2">운영진에게 맡기기<small>고민만 말하면 연결</small></button></div>`:''}
   ${act.length?`<div class="kxm">${act.map(card).join('')}</div>`:''}</div>`;
+  {const ts=document.querySelector('#tlCons .s');if(ts){const ok=act.find(r=>r.status==='ok'),w=act.filter(r=>r.status==='wait').length;ts.textContent=ok?`확정 ${ok.booth} · ${ok.at}`:(w?`요청 ${w}건 확인 중`:'상담 코너 B-1~B-6')}}
   const g1=$('#kxGo1'),g2=$('#kxGo2');if(g1)g1.onclick=()=>openForm('company');if(g2)g2.onclick=()=>openForm('docent');
   $$('#consultHome [data-kx-co]').forEach(td=>td.onclick=()=>openForm('company',+td.dataset.kxCo));
   $$('#consultHome [data-kx-cancel]').forEach(b=>b.onclick=()=>{if(confirm('이 상담 요청을 취소할까요?'))X.consults.cancel(b.dataset.kxCancel).then(()=>toast('취소했어요')).catch(()=>toast('연결을 확인해 주세요'))});

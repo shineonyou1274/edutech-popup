@@ -229,7 +229,8 @@ function event(){
   body(`<div class="panel"><div class="ph"><span>이벤트 설정</span><span>자판기 / 룰렛</span></div><div class="pb">
   <div class="fld"><label>모양</label><select id="evStyle"><option value="gacha" ${C.eventStyle==='gacha'?'selected':''}>캔디 자판기</option><option value="roulette" ${C.eventStyle==='roulette'?'selected':''}>이벤트 룰렛</option></select></div>
   <div class="arow"><div class="fld" style="flex:1"><label>캔디 몇 개 = 코인 1개</label><input id="nSpin" type="number" min="1" value="${C.stampsPerSpin}"></div><div class="fld" style="flex:1"><label>경품 수령 확인 번호(운영진만)</label><input id="stPin" inputmode="numeric" value="${esc(C.staffPin)}"></div>
-  <div class="fld" style="flex:1"><label>상담 코너 캔디 = 캔디 몇 개 몫</label><input id="cw" type="number" min="1" value="${C.consultWeight}"></div></div></div></div>
+  <div class="fld" style="flex:1"><label>상담 코너 캔디 = 캔디 몇 개 몫</label><input id="cw" type="number" min="1" value="${C.consultWeight}"></div></div>
+  <div class="arow" style="margin-top:10px;align-items:flex-end"><div class="fld" style="flex:1"><label>운영실 비밀번호 바꾸기 (6자 이상)</label><input id="npw" type="text" autocomplete="off" placeholder="새 비밀번호"></div><button class="abtn o" id="npwGo">바꾸기</button></div></div></div>
   <div class="panel"><div class="ph"><span>경품 수량과 확률</span><span>수량만 넣으면 확률은 자동</span></div><div class="pb">
   <p class="small" style="margin-top:0">경품 이름과 날짜별 <b>총 수량</b>만 넣어 주세요. 남은 수량 안에서만 당첨되고, 다 나가면 더 안 나와요. 지금 값은 확정 전 <b>임시 예시</b>예요.</p>
   <div class="arow"><div class="fld" style="flex:1"><label>하루 예상 방문 선생님 수</label><input id="exV" type="number" min="1" value="${pz.expectV}"></div><div class="fld" style="flex:1"><label>1인 평균 뽑기 횟수</label><input id="exS" type="number" min="0.1" step="0.1" value="${pz.expectS}"></div><div class="fld" style="flex:1"><label>1인당 하루 최대 뽑기(0=제한 없음)</label><input id="mxS" type="number" min="0" value="${pz.maxSpins}"></div></div>
@@ -251,6 +252,7 @@ function event(){
   $$('#adBody .pb input').forEach(x=>x.oninput=calc);calc();
   $$('#adBody [data-del]').forEach(x=>x.onclick=()=>{read();if(pz.gifts.length<=1)return toast('경품은 1개 이상');pz.gifts.splice(+x.dataset.del,1);renderRoom()});
   $('#pzAdd').onclick=()=>{read();if(pz.gifts.length>=8)return toast('경품은 8종까지');const q={};ds.forEach(d=>q[d.iso]=0);pz.gifts.push({name:'새 경품',qty:q});renderRoom()};
+  $('#npwGo').onclick=async()=>{const v=$('#npw').value.trim();if(v.length<6)return toast('6자 이상으로 적어 주세요');try{await SY().adminSetPassword(v);$('#npw').value='';toast('비밀번호를 바꿨어요. 다음 로그인부터 새 비밀번호예요')}catch(e){toast(/recent/.test(e&&e.code||'')?'잠그기 후 다시 로그인하고 바꿔 주세요':'바꾸지 못했어요')}};
   $('#evSave').onclick=()=>{read();S.saveConfig({gifts:pz.gifts,consolName:pz.consolName,againPct:pz.againPct,expectV:pz.expectV,expectS:pz.expectS,pace:pz.pace,maxSpins:pz.maxSpins,eventStyle:$('#evStyle').value,stampsPerSpin:Math.max(1,+$('#nSpin').value||5),consultWeight:Math.max(1,+$('#cw').value||1),staffPin:($('#stPin').value||'1214').trim()});toast('저장했어요')};
 }
 
