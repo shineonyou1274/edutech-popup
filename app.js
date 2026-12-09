@@ -403,7 +403,7 @@ function renderSpecial(){
         `<textarea class="inp" data-q="${q.id}" maxlength="200">${esc(sAns[q.id]||'')}</textarea>`}</div>`).join('')+`<button class="btn n" id="svSubmit" style="margin-top:14px">설문 제출</button>`;
     }
   }else{
-    h+=`<div class="fld"><input class="inp" id="rfName" maxlength="12" placeholder="이름 또는 닉네임" value="${esc(me.name)}"></div>
+    h+=`<div class="fld"><input class="inp" id="rfName" maxlength="12" placeholder="이름 또는 닉네임 (선택)" value="${esc(me.name)}"></div>
       <div class="fld" style="margin-top:6px"><input class="inp" id="rfTel" inputmode="tel" placeholder="연락처 (선택 · 당첨 안내에만 사용)"></div>
       <div class="small">추첨 연락처는 당첨 안내에만 쓰고 행사 후 파기해요. 업체에는 절대 가지 않아요.</div>
       <button class="btn c" id="rfBtn" style="margin-top:10px">스페셜 캔 열고 응모하기</button>`;
@@ -519,14 +519,15 @@ function hello(){
     <div class="zone">WELCOME · 캔디 팝업</div>
     <div class="dsv" style="font-size:25px">오늘, 서로 반가운<br>에듀테크 팝업</div>
     <div class="small">부스에서 캔디 스티커를 모으면 ${cfg().eventStyle==='roulette'?'룰렛을 돌릴':'자판기에서 캔을 뽑을'} 수 있어요.</div>
-    <div class="fld" style="margin-top:12px"><input class="inp" id="hName" maxlength="12" placeholder="이름 또는 닉네임" value="${esc(me.name)}"></div>
+    <div class="fld" style="margin-top:12px"><input class="inp" id="hName" maxlength="12" placeholder="이름 또는 닉네임 (선택)" value="${esc(me.name)}"></div>
     <div class="chips" id="hLv" style="margin-top:10px">${LEVELS.map(l=>`<button class="chip ${l===lv?'on':''}" data-l="${l}">${l}</button>`).join('')}</div>
     <div class="row2" style="margin-top:14px"><button class="btn o" id="hGo">그냥 둘러볼래요</button><button class="btn c" id="hQuiz">추천 코스 받기</button></div>
     <div class="small">연락처는 받지 않아요. 추첨·자료 요청 때만 원하면 적어요.</div></div>`;
   h.classList.add('on');$('#ov').classList.add('on');
   $$('#hLv button').forEach(b=>b.onclick=()=>{lv=b.dataset.l;$$('#hLv button').forEach(x=>x.classList.toggle('on',x===b))});
-  const done=q=>{const n=$('#hName').value.trim();if(!n)return toast('이름이나 닉네임을 적어 주세요');if(!lv)return toast('학교급만 골라 주세요');
-    const first=!me.name;me.name=n;me.level=lv;save();if(first)S.addLog({type:'join',uid:me.uid,level:lv,day});h.classList.remove('on');$('#ov').classList.remove('on');renderAll();if(q)openQuiz()};
+  /* 이름·학교급 없이도 바로 둘러볼 수 있게(강제 입력 없음). 추천 코스는 학교급만 필요 */
+  const done=q=>{const n=$('#hName').value.trim();if(q&&!lv)return toast('학교급만 골라 주세요');
+    const first=!me.joined;me.name=n||me.name||'';if(lv)me.level=lv;me.joined=true;save();if(first)S.addLog({type:'join',uid:me.uid,level:lv||'',day});h.classList.remove('on');$('#ov').classList.remove('on');renderAll();if(q)openQuiz()};
   $('#hGo').onclick=()=>done(false);$('#hQuiz').onclick=()=>done(true);
 }
 
@@ -546,7 +547,7 @@ const qrArrive=(()=>{const m=/[?&]s=([AB]-\d+)\.([A-Z0-9]{4})/i.exec(location.se
   const b=S.booths(day).find(x=>x.code===code);
   setTimeout(()=>{if(!b||!b.c){toast(code+' 자리는 지금 준비 중이에요');return}
     if(me.stamps[key(day,code)]){openBooth(code);toast('이미 받은 캔디예요')}else giveCandy(b)},350);return true})();
-if(!me.name&&!qrArrive)hello();
+if(!me.name&&!me.joined&&!qrArrive)hello();
 window.__expo={openBooth,go,openQuiz,get me(){return me},renderAll,get day(){return day},setDay(d){day=d;renderAll()},toast,save,esc,introOf,shortSv,recommend:typeof recommend==='function'?recommend:null,closeSheet};
 window.dispatchEvent(new Event('expo-ready'));
 })();
