@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#FBF6EC">
 <meta name="description" content="2026 경남 에듀테크 시연 설명회 · 부스 지도, 키워드로 부스 찾기, 스탬프와 자판기, 1:1 상담 예약">
 <meta property="og:type" content="website">
-<meta property="og:title" content="에듀테크 팝업스토어 · 2026 경남 에듀테크 시연 설명회">
+<meta property="og:title" content="2026 경남 에듀테크 시연 설명회">
 <meta property="og:description" content="12.14(월)~15(화) 창원컨벤션센터 제3전시장 · 부스 지도, 스탬프, 자판기, 1:1 상담 예약">
-<meta property="og:image" content="https://shineonyou1274.github.io/edutech-popup/assets/og-v2.png">
+<meta property="og:image" content="https://shineonyou1274.github.io/edutech-popup/assets/og-v3.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://shineonyou1274.github.io/edutech-popup/">
@@ -17,7 +17,7 @@
 <link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="manifest" href="manifest.json">
 
-<title>에듀테크 팝업스토어 · 2026 경남 에듀테크 시연 설명회</title>
+<title>2026 경남 에듀테크 시연 설명회</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gaegu:wght@400;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -810,6 +810,9 @@ td.n{font:700 12.5px var(--mono);text-align:right}
 #app .gc .vs{right:1px;top:1px;width:21px;height:21px;font-size:9px}
 
 .gnote.z{font-size:12px;color:#c9cff0;transform:rotate(-2deg);line-height:1.4;white-space:nowrap}
+
+.st-title h1{font-size:min(34px,8.7vw);line-height:1.16;letter-spacing:-1.4px}
+#intro .nm{font-size:min(30px,8vw);line-height:1.22}
 </style>
 </head>
 <body>
@@ -821,7 +824,7 @@ var b=new Uint8Array(44+len*2),dv=new DataView(b.buffer);function w(o,s){for(var
 for(var i=0;i<len;i++)dv.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]))*32767,true);var s='';for(var j=0;j<b.length;j+=8192)s+=String.fromCharCode.apply(null,b.subarray(j,j+8192));return 'data:audio/wav;base64,'+btoa(s)}
 return function(seq){try{if(localStorage.getItem('expo26_sound')==='0')return false;var k=JSON.stringify(seq),u=cache[k]||(cache[k]=wav(seq));var a=new Audio(u);a.volume=1;var p=a.play();if(p&&p.catch)p.catch(function(){});return true}catch(e){return false}}})();</script>
 <div id="intro"><div class="ishop"><div class="aw"></div>
-<div class="ibd"><div id="introA"><div class="k">EDUTECH POP-UP STORE</div><div class="nm" id="introNm"></div><div class="ev">2026 경남 에듀테크 시연 설명회</div><div class="op">OPEN</div></div>
+<div class="ibd"><div id="introA"><div class="k">EDUTECH POP-UP STORE</div><div class="nm" id="introNm"></div><div class="ev">12.14(월)~15(화) · 창원컨벤션센터 제3전시장</div><div class="op">OPEN</div></div>
 <div id="introB" class="how" hidden><div class="k">이렇게 즐겨요</div>
 <ol><li><b>1</b><span>부스 QR을 찍으면 <em>캔디 스티커</em></span></li><li><b>2</b><span>10초 <em>체험 쪽지</em>를 남기면 캔디 하나 더</span></li><li><b>3</b><span>캔디 5개마다 <em>자판기</em> 한 번</span></li><li><b>4</b><span>나가기 전 <em>설문</em>하면 경품 추첨</span></li></ol>
 <div class="ex">더 묻고 싶은 업체는 <em>1:1 상담 예약</em></div><button id="introGo">시작하기</button></div></div>
@@ -829,7 +832,7 @@ return function(seq){try{if(localStorage.getItem('expo26_sound')==='0')return fa
 <script>(function(){var el=document.getElementById('intro');var skip=/[?&]s=|[?&]nointro/.test(location.search)||location.hash==='#admin';try{if(sessionStorage.getItem('expo26_intro'))skip=true}catch(e){}
 if(skip){el.remove();return}try{sessionStorage.setItem('expo26_intro','1')}catch(e){}
 var first=true;try{first=!localStorage.getItem('expo26_seen')}catch(e){}
-var t=['에듀테크','팝업스토어'],nm=document.getElementById('introNm'),n=0;nm.innerHTML=t.map(function(l,li){return (li?'<br>':'')+(li?'<em>':'')+l.split('').map(function(ch){return ch===' '?' ':'<span style="animation-delay:'+(0.95+(n++)*0.07)+'s">'+ch+'</span>'}).join('')+(li?'</em>':'')}).join('');
+var t=['2026 경남','에듀테크 시연','설명회'],nm=document.getElementById('introNm'),n=0;nm.innerHTML=t.map(function(l,li){return (li===1?'<br><em>':(li===2?' ':''))+l.split('').map(function(ch){return ch===' '?' ':'<span style="animation-delay:'+(0.95+(n++)*0.055)+'s">'+ch+'</span>'}).join('')+(li===1?'</em>':'')}).join('');
 ['#D97C73','#3FA9A8','#2B3566','#7DB84A','#D97C73','#3FA9A8'].forEach(function(c,i){var d=document.createElement('i');d.className='cd';d.style.cssText='--c:'+c+';--d:'+(1.2+i*0.13)+'s;left:'+(8+i*16)+'%';el.appendChild(d)});
 function chime(){window.ExpoTone&&window.ExpoTone([[783.99,0,.22],[1046.5,.13,.26],[1318.5,.27,.5]])}var rang=false;var stage=0,done=false,close=function(){if(done)return;done=true;try{localStorage.setItem('expo26_seen','1')}catch(e){}el.classList.add('up');setTimeout(function(){el.remove()},650)};
 var how=function(){if(stage)return;stage=1;document.getElementById('introA').hidden=true;document.getElementById('introB').hidden=false;document.getElementById('introSkip').style.display='none'};
@@ -841,8 +844,8 @@ el.addEventListener('click',function(e){if(!rang){rang=true;chime()}if(e.target.
     <div class="st-credit"><span class="by">주최</span><img id="logo" src="assets/gne_logo.png" alt="경상남도교육청"><span class="ic-row"><button id="howBtn" class="icb" aria-label="이용법" title="이용법">?</button><button id="sndBtn" class="icb" aria-label="효과음 켜기/끄기" title="효과음"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path class="wave" d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/><path class="mute" d="M17 9l5 6M22 9l-5 6"/></svg></button></span></div>
     <div class="hero st-title">
       <div class="k">EDUTECH POP-UP STORE<span class="open" id="openTag">OPEN</span></div>
-      <h1>에듀테크 <em>팝업스토어</em></h1>
-      <div class="m"><b>2026 경남 에듀테크 시연 설명회</b><br>12.14(월)~15(화) 10:00~17:00 · 창원컨벤션센터 제3전시장</div>
+      <h1>2026 경남<br><em>에듀테크 시연</em> 설명회</h1>
+      <div class="m">12.14(월)~15(화) 10:00~17:00 · 창원컨벤션센터 제3전시장</div>
     </div>
   </header>
   <nav class="days" id="days"></nav>
@@ -966,14 +969,14 @@ el.addEventListener('click',function(e){if(!rang){rang=true;chime()}if(e.target.
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="data.js?v=12100756"></script>
-<script src="intro.js?v=12100756"></script>
-<script src="sync.js?v=12100756"></script>
-<script src="app.js?v=12100756"></script>
-<script src="admin.js?v=12100756"></script>
-<script src="consult.js?v=12100756"></script>
-<script src="chat.js?v=12100756"></script>
-<script src="pick.js?v=12100756"></script>
+<script src="data.js?v=12100845"></script>
+<script src="intro.js?v=12100845"></script>
+<script src="sync.js?v=12100845"></script>
+<script src="app.js?v=12100845"></script>
+<script src="admin.js?v=12100845"></script>
+<script src="consult.js?v=12100845"></script>
+<script src="chat.js?v=12100845"></script>
+<script src="pick.js?v=12100845"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
 </body>
 </html>

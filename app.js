@@ -103,7 +103,7 @@ function renderHome(){
   $('#surveyStripSub').textContent=me.raffleNo?'응모 완료!':'나가기 전에 꼭!';
   $('#surveyStripOk').textContent=me.raffleNo?'DONE':'GO';
   $('#quizCtaSub').textContent=me.course&&me.course.flavor!=='pick'?`내 맛: ${me.course.flavor}`:'질문 5개 추천 코스';
-  {const tc=$('#tlCandy');if(tc)tc.textContent=ck?`코인 ${ck}개! 뽑으러 가요`:`캔디 ${tot}개 · ${left}개 더 모으면 코인`;const tv=$('#tlVend');if(tv)tv.classList.toggle('ready',ck>0&&!spinCap());
+  {const tc=$('#tlCandy');if(tc)tc.textContent=ck?`코인 ${ck}개! 뽑으러 가요`:`캔디 ${tot}개 · 코인까지 ${left}개`;const tv=$('#tlVend');if(tv)tv.classList.toggle('ready',ck>0&&!spinCap());
    const ob=S.booths(day).filter(b=>b.c),vd=ob.filter(b=>me.stamps[key(day,b.code)]).length,tm=$('#tlMapS');if(tm)tm.textContent=vd?`${vd}곳 방문 · ${ob.length-vd}곳 남았어요`:'28곳 + 상담 6곳 한눈에';
    const tg=$('#openTag');if(tg){const d0=B.dates[0].iso,d1=B.dates[B.dates.length-1].iso;tg.textContent=today<d0?('D-'+Math.round((Date.parse(d0)-Date.parse(today))/864e5)):(today>d1?'THANK YOU':'OPEN')}const cn=$('#courseNone');if(cn)cn.classList.toggle('hide',!!(me.course&&me.course.day===day))}
   // 코스
