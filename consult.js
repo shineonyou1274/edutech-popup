@@ -234,5 +234,5 @@ function adminTab(bodyFn){
       const body=[head,...rows].map(r=>r.map(x=>`"${String(x??'').replace(/"/g,'""')}"`).join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+body],{type:'text/csv'}));a.download='상담요청.csv';a.click()};
   }
 }
-window.ExpoConsult={mountBooth,openForm,adminTab,renderHome,resetAdmin(){if(aUnsub){aUnsub();aUnsub=null}aList=[];aDraft=null}};
+window.ExpoConsult={mine:()=>mine,mountBooth,openForm,adminTab,renderHome,resetAdmin(){if(aUnsub){aUnsub();aUnsub=null}aList=[];aDraft=null}};
 })();

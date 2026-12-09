@@ -1068,13 +1068,21 @@ window.Store = (function(){
   const get=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
   const set=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
   const clone=o=>JSON.parse(JSON.stringify(o));
+  const GIFT_PAL=['#E8798A','#3FA9A8','#46558F','#7DB84A','#E8B04A','#9AA3C7','#D97C73','#5B8DD6'];
+  function GIFT_DEFAULT(){const ds=window.EXPO_BASE.dates.map(x=>x.iso),q=n=>{const o={};ds.forEach(k=>o[k]=n);return o};return [{name:'대박 선물(미정)',qty:q(3)},{name:'중간 선물(미정)',qty:q(27)},{name:'소소 선물(미정)',qty:q(90)}]}
   function config(){
     const base=window.EXPO_BASE, o=get(K.cfg,{});
     return {
       stampsPerSpin:o.stampsPerSpin??base.config.stampsPerSpin,
       surveyUrl:o.surveyUrl??base.config.surveyUrl,
       staffPin:o.staffPin??'1214',                 /* 경품 수령 확인 번호(운영실에서 변경) */
-      prizes:o.prizes??clone(base.config.prizes),
+      /* 자판기 경품: 수량(날짜별)만 넣으면 남은 재고로 확률이 정해짐. 아래 값은 확정 전 임시 예시 */
+      gifts:o.gifts??GIFT_DEFAULT(),
+      consolName:o.consolName??'응원 캔디 · 다음 기회에!',
+      againPct:o.againPct??5,                      /* 꽝일 때 '한 번 더!'가 나올 확률(%) */
+      expectV:o.expectV??150, expectS:o.expectS??2,/* 하루 예상 방문 교원 수 × 1인 평균 뽑기 수 */
+      pace:o.pace??true,                           /* 시간대 쏠림 방지: 10~17시에 걸쳐 수량을 나눠 풀기 */
+      maxSpins:o.maxSpins??5,                      /* 1인당 하루 최대 뽑기(0=제한 없음) */
       assign:o.assign??clone(base.assign),
       extraCompanies:o.extraCompanies??[],
       surveyMode:o.surveyMode??'external',         /* 'external'(기본) | 'inapp'(예비) */
@@ -1095,6 +1103,7 @@ window.Store = (function(){
       chatUrl:o.chatUrl??''                       /* 외부 추천 챗봇 주소(있으면 연결) */
     };
   }
+  function prizeList(C){C=C||config();return C.gifts.slice(0,8).map((g,i)=>({name:g.name,color:GIFT_PAL[i%8],weight:1})).concat([{name:C.consolName,color:'#C9CEDF',weight:1}])}
   function saveConfig(patch){set(K.cfg,Object.assign(get(K.cfg,{}),patch))}
   function companies(){return window.EXPO_BASE.companies.concat(config().extraCompanies)}
   function company(id){return companies().find(c=>c.id===id)}
@@ -1112,7 +1121,7 @@ window.Store = (function(){
   }
   /* 부스 QR 확인 코드(4자리). 부스 번호마다 고정 */
   const stampTok=code=>{let h=2166136261;for(const ch of 'gne26·popup·'+code+'·k7'){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;h=Math.imul(h,3266489909);h^=h>>>16;h>>>=0;const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let o='';for(let k=0;k<4;k++){o+=A[h&31];h>>>=5}return o};
-  return {K,get,set,config,saveConfig,companies,company,booths,blockIdx,kstNow,stampTok,
+  return {K,get,set,config,saveConfig,prizeList,GIFT_PAL,companies,company,booths,blockIdx,kstNow,stampTok,
     me:()=>get(K.me,null), saveMe:m=>set(K.me,m),
     log:()=>get(K.log,[]), addLog:e=>{const l=get(K.log,[]);l.push(Object.assign({t:Date.now()},e));set(K.log,l)},
     raffle:()=>get(K.raffle,[]), saveRaffle:r=>set(K.raffle,r),

@@ -24,7 +24,7 @@ function introOf(c){
 const kst=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
 const today=kst();
 let day=(B.dates.find(d=>d.iso===today)||B.dates[0]).iso;
-const TESTMODE=/[?&]test=1/.test(location.search)||/^(localhost|127\.)/.test(location.hostname);
+const TESTMODE=(()=>{let t=/[?&]test=1/.test(location.search)||/^(localhost|127\.)/.test(location.hostname);try{if(t)sessionStorage.setItem('expo26_test','1');else t=sessionStorage.getItem('expo26_test')==='1'}catch(e){}return t})();
 if(!TESTMODE){const tb=document.querySelector('.test-badge');if(tb)tb.remove()}
 let view='home', mode='grid', filter='all', zoom=null;
 let me=S.me();
@@ -39,8 +39,7 @@ function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clea
 /* ---------- 반짝 + 효과음(선택) ---------- */
 let AC=null;
 const SND={get on(){try{return localStorage.getItem('expo26_sound')!=='0'}catch(e){return true}},set(v){try{localStorage.setItem('expo26_sound',v?'1':'0')}catch(e){}}};
-function beep(seq){if(!SND.on)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();let t=AC.currentTime;
-  seq.forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d);t+=d*.8})}catch(e){}}
+function beep(seq){if(!SND.on||!window.ExpoTone)return;let t=0;window.ExpoTone(seq.map(([f,d])=>{const x=[f,t,d+.09];t+=d;return x}))}
 function sparkle(x,y,n=18){x=x??innerWidth/2;y=y??innerHeight/2;
   for(let i=0;i<n;i++){const s=document.createElement('i');s.className='spark';const a=Math.random()*Math.PI*2,r=60+Math.random()*90;
     s.style.cssText=`left:${x}px;top:${y}px;background:${PAL[i%4]};--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r}px;border-radius:${i%3?'50%':'2px'}`;
@@ -65,7 +64,9 @@ function crossNote(b){
   return '';
 }
 const again=()=>me.spins.filter(s=>s.prize==='한 번 더!').length;
-const coins=()=>Math.max(0,Math.floor(candies()/cfg().stampsPerSpin)+again()-me.spins.length);
+const spinsToday=()=>me.spins.filter(s=>s.day===day).length;
+const spinCap=()=>{const m=+cfg().maxSpins||0;return m>0&&spinsToday()>=m};
+const coins=()=>Math.max(0,Math.floor(candies()/cfg().stampsPerSpin)+again()+(+me.testCoins||0)-me.spins.length);
 const evName=()=>cfg().eventStyle==='roulette'?'룰렛':'자판기';
 const CANS=[['수업 반짝','민트','#3FA9A8'],['채점 해방','레몬','#F0C24B',1],['칼퇴 요정','콜라','#46558F'],['뚝딱 제작','딸기','#E8798A'],['삐빅 로봇','소다','#6FB6E0'],['마음 포근','복숭아','#F2A488'],['술술 독서','청포도','#8CC063'],['수학 든든','밀크','#F3E7CF',1],['함께 톡톡','사과','#D9605A']];
 
@@ -371,7 +372,8 @@ function bindLead(c,lead){
 /* ---------- 가챠 / 룰렛 ---------- */
 let busy=false, rot=0;
 function renderGacha(){
-  const c=cfg(),pz=c.prizes,ck=coins(),rl=c.eventStyle==='roulette';
+  const c=cfg(),pz=S.prizeList(c),cap=spinCap(),ck=cap?0:coins(),rl=c.eventStyle==='roulette';
+  {const tb=$('#testBar');if(tb)tb.classList.toggle('hide',!TESTMODE)}
   $('#navGacha').firstChild.textContent=evName();
   $('#coinK').textContent=rl?'ROULETTE COIN':'VENDING COIN';
   $('#coinV').textContent=ck+'개';
@@ -380,14 +382,14 @@ function renderGacha(){
   const left=c.stampsPerSpin-candies()%c.stampsPerSpin;
   const need=left===1?'캔디 1개만 더 모으면 코인이 나와요':`캔디 ${left}개 더 모으면 코인 1개`;
   if(!rl){if(!busy)$('#dome').innerHTML=CANS.map((x,i)=>`<div class="vc"><div class="can ${x[3]?'lt':''}" data-i="${i}" style="--c:${x[2]}"><span><small>${x[0]}</small><b>${x[1]}</b></span></div></div>`).join('');
-    $('#vmCoin').textContent=ck;$('#vmPush').disabled=!ck||busy;$('#vmPushSub').textContent=ck?'코인 1개로 캔 뽑기':'코인이 필요해요';
-    $('#vmMsg').textContent=ck?'PUSH를 누르면 캔이 떨어져요':need}
+    $('#vmCoin').textContent=ck;$('#vmPush').disabled=!ck||busy;$('#vmPushSub').textContent=cap?'오늘은 여기까지':(ck?'코인 1개로 캔 뽑기':'코인이 필요해요');
+    $('#vmMsg').textContent=cap?`하루 ${c.maxSpins}번까지 뽑을 수 있어요. 내일 또 만나요`:(ck?'PUSH를 누르면 캔이 떨어져요':need)}
   else{const seg=360/pz.length;$('#wheel').style.background=`conic-gradient(${pz.map((p,i)=>`${p.color} ${i*seg}deg ${(i+1)*seg}deg`).join(',')})`;
     $('#wheel').innerHTML=pz.map((p,i)=>`<div class="wl" style="transform:rotate(${i*seg+seg/2-90}deg)">${esc(p.name)}</div>`).join('')}
   $('#spinBtn').disabled=!ck||busy;
   $('#spinBtn').textContent=ck?'룰렛 돌리기':need;
   /* 경품 수령: 운영진이 확인 번호를 눌러 '받음' 처리(같은 화면 두 번 못 쓰게) */
-  const noGift=s=>s.prize==='한 번 더!';
+  const noGift=s=>s.prize==='한 번 더!'||s.prize===cfg().consolName||/다음 기회/.test(s.prize);
   const h=me.spins.slice().reverse().map(s=>`<div class="hi"><span>${new Date(s.t).toTimeString().slice(0,5)} · ${s.style==='roulette'?'룰렛':'자판기'}</span><b>${esc(s.prize)}</b>${noGift(s)?'':(s.given?`<em class="gv ok">받음 ${new Date(s.given).toTimeString().slice(0,5)}</em>`:`<button class="gv" data-give="${s.t}">운영진 확인</button>`)}</div>`).join('');
   $('#hist').innerHTML=h;$('#myHist').innerHTML=h||`<div class="hi"><span>아직 뽑은 기록이 없어요</span></div>`;
   $$('[data-give]').forEach(b=>b.onclick=()=>{const pin=prompt('운영진 확인 번호를 입력해 주세요 (운영진이 눌러요)');if(pin==null)return;
@@ -395,12 +397,22 @@ function renderGacha(){
     const s=me.spins.find(x=>String(x.t)===b.dataset.give);if(!s)return;s.given=Date.now();save();S.addLog({type:'given',uid:me.uid,day,prize:s.prize});toast('수령 확인 완료');renderGacha()});
   renderSpecial();
 }
-function pickPrize(){const pz=cfg().prizes,tot=pz.reduce((a,p)=>a+(+p.weight||0),0);let r=Math.random()*tot;for(let i=0;i<pz.length;i++){r-=(+pz[i].weight||0);if(r<0)return i}return pz.length-1}
-$('#spinBtn').onclick=()=>{
-  if(busy||!coins())return;busy=true;$('#spinBtn').disabled=true;$('#prize').classList.remove('on');
-  const c=cfg(),pz=c.prizes,idx=pickPrize(),p=pz[idx];
-  const finish=()=>{busy=false;me.spins.push({t:Date.now(),prize:p.name,day,style:c.eventStyle});save();S.addLog({type:'spin',uid:me.uid,day,prize:p.name});
-    $('#prizeP').textContent=p.name;$('#prize').classList.add('on');setTimeout(()=>{try{$('#prize').scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}},80);const r=$('#prize').getBoundingClientRect();sparkle(r.left+r.width/2,r.top+20,26);beep([[523,.1],[659,.1],[784,.1],[1046,.25]]);renderGacha();renderHome()};
+/* 경품 뽑기: 서버의 '나간 수'를 보고 남은 재고 안에서만 당첨(재고 0이면 안 나옴). 연결이 안 되면 꽝(응원) */
+const hmMin=()=>{const n=S.kstNow();return +n.slice(11,13)*60+ +n.slice(14,16)};
+function giftAvail(C,d){const frac=C.pace&&day===today?Math.max(.15,Math.min(1,(hmMin()-600)/420+.15)):1;
+  return C.gifts.slice(0,8).map((g,i)=>{const tot=+(g.qty&&g.qty[day])||0,gv=+d['g'+i]||0;return Math.max(0,Math.min(tot,Math.ceil(tot*frac))-gv)})}
+function chooseKey(C,d){const av=giftAvail(C,d),left=C.gifts.slice(0,8).reduce((n,g,i)=>n+Math.max(0,(+(g.qty&&g.qty[day])||0)-(+d['g'+i]||0)),0);
+  const spun=C.gifts.slice(0,8).reduce((n,g,i)=>n+(+d['g'+i]||0),0)+(+d.c||0),N=(+C.expectV||0)*(+C.expectS||0),remain=Math.max(N-spun,left,1);
+  let r=Math.random()*remain;for(let i=0;i<av.length;i++){r-=av[i];if(r<0)return 'g'+i}return 'c'}
+async function drawPrize(){const C=cfg(),SY=window.ExpoSync;let key='c';
+  if(SY&&SY.ok&&SY.stock){try{key=await Promise.race([SY.stock.draw(day,d=>chooseKey(C,d)),new Promise((_,rej)=>setTimeout(()=>rej(new Error('slow')),3500))])}catch(e){key='c';try{SY.stock.bump(day,'c')}catch(_){}}}
+  if(key==='c')return Math.random()*100<(+C.againPct||0)?'한 번 더!':C.consolName;
+  const g=C.gifts[+key.slice(1)];return g?g.name:C.consolName}
+$('#spinBtn').onclick=async()=>{
+  if(busy||!coins()||spinCap())return;busy=true;$('#spinBtn').disabled=true;$('#vmPush').disabled=true;$('#prize').classList.remove('on');
+  const c=cfg(),pz=S.prizeList(c),pname=await drawPrize(),p={name:pname},idx=Math.max(0,pz.findIndex(x=>x.name===pname));
+  const finish=()=>{busy=false;me.spins.push({t:Date.now(),prize:p.name,day,style:c.eventStyle,test:TESTMODE||undefined});save();S.addLog({type:'spin',uid:me.uid,day,prize:p.name});
+    $('#prizeP').textContent=p.name;{const ps=$('#prizeS'),ng=p.name==='한 번 더!'||p.name===c.consolName;if(ps)ps.textContent=p.name==='한 번 더!'?'코인이 하나 더 생겼어요. 한 번 더 눌러 보세요':(ng?'부스를 더 돌면 또 뽑을 수 있어요':'운영 부스에서 이 화면을 보여 주세요')}$('#prize').classList.add('on');setTimeout(()=>{try{$('#prize').scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}},80);const r=$('#prize').getBoundingClientRect();sparkle(r.left+r.width/2,r.top+20,26);beep([[523,.1],[659,.1],[784,.1],[1046,.25]]);renderGacha();renderHome()};
   if(c.eventStyle==='roulette'){$('#prizeK').textContent='룰렛 선물';const seg=360/pz.length;rot=rot-rot%360+360*6+(360-(idx*seg+seg/2));$('#wheel').style.transform=`rotate(${rot}deg)`;setTimeout(finish,4300);return}
   const vm=$('#vm'),cans=$$('#dome .can'),ci=Math.floor(Math.random()*cans.length),can=cans[ci],out=$('#outcap'),cn=CANS[ci];
   out.className='vm-can'+(cn[3]?' lt':'');out.style.setProperty('--c',cn[2]);out.textContent=cn[1];void out.offsetWidth;
@@ -412,6 +424,7 @@ $('#spinBtn').onclick=()=>{
   setTimeout(()=>{vm.classList.remove('thud');finish()},2300);
 };
 $('#vmPush').onclick=()=>$('#spinBtn').click();
+{const tc=$('#testCoin');if(tc)tc.onclick=()=>{me.testCoins=(+me.testCoins||0)+1;save();renderGacha();renderHome();toast('테스트 코인 +1')}}
 
 /* ---------- 스페셜 캔: 설문 → 추첨 응모 ---------- */
 let sAns={};
@@ -456,18 +469,42 @@ function renderSpecial(){
 }
 
 /* ---------- 내 쪽지함 ---------- */
+let myPane='rev',myAll=false;
 function renderMy(){
-  const Q=cfg().reviewQs, rs=Object.entries(me.reviews).sort((a,b)=>b[1].t-a[1].t);
-  $('#myReviews').innerHTML=rs.length?rs.map(([k,v])=>{const co=S.company(v.cid)||{};const d=B.dates.find(x=>x.iso===k.split('|')[0]);
-    return `<div class="receipt"><div class="rh">${d?d.label:''} · ${k.split('|')[1]} · ${new Date(v.t).toTimeString().slice(0,5)}</div>
-    <div style="font:400 18px/1.25 var(--pop)">${esc(co.service)}</div><div class="small" style="margin-top:2px">${esc(co.company)}</div>
-    ${Q.map(q=>{const a=v.a[q.id];if(a==null||a===''||(Array.isArray(a)&&!a.length))return'';
-      return `<div class="small" style="color:var(--ink)"><b>${esc(q.title)}</b> ${q.type==='stars'?'<span style="color:var(--coral)">'+'★'.repeat(a)+'</span>':esc(Array.isArray(a)?a.join(', '):a)}</div>`}).join('')}</div>`}).join('')
-    :`<div class="empty" style="margin:0;width:100%">부스에서 캔디를 받고 쪽지를 남겨 보세요</div>`;
+  const C=cfg(),Q=C.reviewQs,bs=S.booths(day),has=code=>!!me.stamps[key(day,code)];
+  const As=Array.from({length:28},(_,i)=>'A-'+(i+1)),Bs=Array.from({length:6},(_,i)=>'B-'+(i+1));
+  const openA=bs.filter(b=>b.type==='demo'&&b.c).length||28,doneA=As.filter(has).length,doneB=Bs.filter(has).length,pct=Math.min(1,doneA/openA),R=33,CIR=2*Math.PI*R;
+  const cell=code=>{const b=bs.find(x=>x.code===code),on=has(code);return `<button class="mb-c ${on?'on':''} ${b&&b.c?'':'off'}" data-open="${code}" style="--r:${[-5,4,-2,6,0,-4][(+code.slice(2))%6]}deg" aria-label="${code}${on?' 방문함':''}">${code.slice(2)}</button>`};
+  const ck=coins(),n=C.stampsPerSpin,left=n-candies()%n;
+  $('#myBoard').innerHTML=`<div class="mb-top"><div class="mb-ring"><svg viewBox="0 0 78 78"><circle cx="39" cy="39" r="${R}" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="8"/><circle cx="39" cy="39" r="${R}" fill="none" stroke="#E57B73" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(CIR*pct).toFixed(1)} ${CIR.toFixed(1)}"/></svg><b>${doneA}<small>/${openA}</small></b></div>
+    <div class="mb-tx"><div class="t">${dObj().label} ${dObj().dowKo} 스탬프판</div><div class="s">캔디 ${candies()}개 · ${evName()} 코인 ${ck}개${ck?'':` · ${left}개 더 모으면 코인`}<br>칸을 누르면 그 부스 소개가 열려요</div></div></div>
+    <div class="mb-grid">${As.map(cell).join('')}</div>
+    <div class="mb-lbl">상담 코너 ${doneB}/6</div><div class="mb-grid b">${Bs.map(c=>cell(c).replace('>'+c.slice(2)+'<','>B-'+c.slice(2)+'<')).join('')}</div>`;
+  $$('#myBoard [data-open]').forEach(x=>x.onclick=()=>{const b=bs.find(y=>y.code===x.dataset.open);if(b&&b.c)openBooth(b.code);else toast('이 자리는 곧 공개돼요')});
+  /* 체험 쪽지: 접힌 카드, 최근 3개 + 더보기 */
+  const rs=Object.entries(me.reviews).sort((a,b)=>b[1].t-a[1].t),show=myAll?rs:rs.slice(0,3);
+  $('#myReviews').innerHTML=rs.length?show.map(([k,v])=>{const co=S.company(v.cid)||{},d=B.dates.find(x=>x.iso===k.split('|')[0]),sq=Q.find(q=>q.type==='stars'),sv=sq&&v.a[sq.id];
+    return `<div class="rv"><button><span class="cd">${k.split('|')[1]}</span><span class="nm">${esc(co.service||'')}</span>${sv?`<span class="st">${'★'.repeat(sv)}</span>`:''}<span class="ar">▼</span></button>
+    <div class="bd2"><div style="color:#8a8fa8;font-size:11.5px">${d?d.label:''} ${new Date(v.t).toTimeString().slice(0,5)} · ${esc(co.company||'')}</div>${Q.map(q=>{const a=v.a[q.id];if(a==null||a===''||(Array.isArray(a)&&!a.length)||q.type==='stars')return'';return `<div><b>${esc(q.title)}</b> ${esc(Array.isArray(a)?a.join(', '):a)}</div>`}).join('')}</div></div>`}).join('')
+    +(rs.length>3&&!myAll?`<button class="rv-more" id="rvMore">더보기 (${rs.length-3}장 더)</button>`:'')
+    :`<div class="empty" style="margin:0 14px;width:calc(100% - 28px)">부스에서 캔디를 받고 쪽지를 남겨 보세요</div>`;
+  $$('#myReviews .rv>button').forEach(b=>b.onclick=()=>b.parentElement.classList.toggle('open'));
+  {const mb=$('#rvMore');if(mb)mb.onclick=()=>{myAll=true;renderMy()}}
+  /* 코스·상담 */
+  const cr=me.course&&me.course.day===day?me.course:null,cx=(window.ExpoConsult&&window.ExpoConsult.mine?window.ExpoConsult.mine():[]).filter(r=>r.day===day&&r.status!=='cancel');
+  const CST={wait:'확인 중',ok:'확정',no:'어려워요',done:'완료'};
+  $('#myPlan').innerHTML=`<div class="myplan"><div class="ph2">내 코스</div>${cr?cr.codes.map((code,i)=>{const b=bs.find(x=>x.code===code);if(!b||!b.c)return'';return `<button class="row" data-open="${code}"><span class="cd">${i+1} · ${code}</span><span>${esc(shortSv(b.c))}</span>${has(code)?'<em>방문함</em>':''}</button>`}).join('')+`<button class="btn t" id="myCourseMap" style="margin:4px 0 0">지도에서 코스 보기</button>`:`<div class="none">아직 코스가 없어요. 홈의 '나는 어디로 가지?'나 '키워드로 찾기'에서 만들 수 있어요.</div>`}
+    <div class="ph2">상담 요청</div>${cx.length?cx.map(r=>`<div class="row"><span class="cd">${r.status==='ok'?esc(r.booth+' '+r.at):esc(r.want||'')}</span><span>${esc(r.gservice||r.service||'운영진 매칭')}</span><em>${CST[r.status]||''}</em></div>`).join(''):`<div class="none">아직 상담 요청이 없어요.</div>`}
+    <button class="btn o" id="myCons" style="margin:4px 0 0">1:1 상담 예약하러 가기</button></div>`;
+  $$('#myPlan [data-open]').forEach(x=>x.onclick=()=>openBooth(x.dataset.open));
+  {const b1=$('#myCourseMap');if(b1)b1.onclick=()=>{filter='course';go('map')};$('#myCons').onclick=()=>{go('home');setTimeout(()=>fold('consult',true),150)}}
   $('#myInfo').innerHTML=`<div class="lbl">NAME</div><div style="font:400 20px var(--pop)">${esc(me.name||'-')} · ${esc(me.level||'-')}</div>
     <div class="small">캔디 ${candies()}개 · 쪽지 ${Object.keys(me.reviews).length}장 · ${me.raffleNo?'추첨 응모 '+esc(me.raffleNo):'추첨 미응모'}</div>
     <button class="btn o" id="reHello" style="margin-top:10px">이름·학교급 고치기</button>`;
   $('#reHello').onclick=hello;
+  const cnt={rev:rs.length,gift:me.spins.length,plan:(cr?1:0)+cx.length};
+  $$('#mySeg button').forEach(b=>{b.classList.toggle('on',b.dataset.p===myPane);const base=b.textContent.replace(/\s*\d+$/,'');b.innerHTML=esc(base)+(cnt[b.dataset.p]?`<i>${cnt[b.dataset.p]}</i>`:'');b.onclick=()=>{myPane=b.dataset.p;renderMy()}});
+  $$('#v-my .mypane').forEach(p=>p.classList.toggle('hide',p.dataset.p!==myPane));
 }
 
 /* ---------- 추천 테스트 '나는 어디로 가지?' ---------- */

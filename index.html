@@ -732,10 +732,56 @@ td.n{font:700 12.5px var(--mono);text-align:right}
 .st-head.mini .st-credit{padding-top:8px}.st-head.mini .icb{width:30px;height:30px}
 .st-head.mini+.days{padding-top:4px!important;padding-bottom:2px!important}
 #app .gmap .ghead{margin-bottom:4px}
+
+/* ===== 쪽지함: 위에 스탬프판, 아래는 탭 ===== */
+.myboard{margin:8px 14px 0;background:#232B55;border-radius:20px;padding:14px;color:#fff;box-shadow:0 5px 0 rgba(20,28,60,.2)}
+.mb-top{display:flex;align-items:center;gap:14px}
+.mb-ring{flex:none;width:78px;height:78px;position:relative}
+.mb-ring svg{width:78px;height:78px;transform:rotate(-90deg)}
+.mb-ring b{position:absolute;inset:0;display:grid;place-items:center;font:700 19px var(--mono)}
+.mb-ring b small{font-size:11px;color:#aeb6dc;font-weight:700}
+.mb-tx .t{font-weight:800;font-size:17px;letter-spacing:-.4px}
+.mb-tx .s{font-size:12px;color:#c9cff0;font-weight:600;margin-top:3px;line-height:1.45;word-break:keep-all}
+.mb-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:12px}
+.mb-c{aspect-ratio:1;border-radius:9px;background:rgba(255,255,255,.08);border:1.5px dashed rgba(255,255,255,.22);color:#9aa3cf;font:700 10.5px var(--mono);display:grid;place-items:center;padding:0;position:relative}
+.mb-c.on{background:#FBF4E4;border:0;color:#d9635a;transform:rotate(var(--r,0deg));box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.mb-c.on::after{content:"";position:absolute;inset:3px;border:1.5px dashed #d9635a;border-radius:50%;opacity:.8}
+.mb-c.off{opacity:.35}
+.mb-lbl{font:700 10.5px var(--mono);letter-spacing:1px;color:#aeb6dc;margin:12px 0 0}
+.mb-grid.b{grid-template-columns:repeat(6,1fr)}.mb-grid.b .mb-c{aspect-ratio:auto;height:34px;border-color:rgba(240,160,152,.6);color:#f3aaa3}
+.mb-grid.b .mb-c.on{color:#d9635a}
+.myseg{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:12px 14px 8px;background:#efe9db;border-radius:14px;padding:4px}
+.myseg button{padding:9px 2px;border-radius:11px;font-weight:800;font-size:12.5px;color:#6b7190;letter-spacing:-.4px}
+.myseg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.myseg button i{font-style:normal;font:700 10px var(--mono);color:var(--coral2);margin-left:2px}
+.rv{background:#fff;border:1.5px solid var(--line);border-radius:14px;margin:0 14px 7px;overflow:hidden}
+.rv>button{display:flex;width:100%;align-items:center;gap:9px;padding:11px 12px;text-align:left;color:var(--ink)}
+.rv .cd{flex:none;font:700 11px var(--mono);background:#eef4f4;color:#2b7d7c;border-radius:7px;padding:4px 6px}
+.rv .nm{flex:1;min-width:0;font-weight:800;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rv .st{flex:none;color:var(--coral);font-size:12px;letter-spacing:-1px}
+.rv .ar{flex:none;color:#a9aec4;font-size:12px}
+.rv .bd2{display:none;padding:0 12px 11px;font-size:12.5px;color:#4b5380;line-height:1.5}
+.rv.open .bd2{display:block}.rv.open .ar{transform:rotate(180deg)}
+.rv-more{display:block;margin:4px auto 0;padding:9px 16px;border-radius:999px;background:#efe9db;color:#4b5380;font-weight:800;font-size:12.5px}
+.myplan{margin:0 14px}
+.myplan .ph2{font-weight:800;font-size:13px;color:#6b7190;margin:10px 2px 6px}
+.myplan .row{display:flex;gap:9px;align-items:center;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:6px;color:var(--ink);font-size:13.5px;font-weight:700}
+.myplan .row .cd{flex:none;font:700 11px var(--mono);color:#2b7d7c}
+.myplan .row em{margin-left:auto;font-style:normal;font-size:11.5px;color:var(--coral2);font-weight:800;white-space:nowrap}
+.myplan .none{font-size:13px;color:#6b7190;padding:4px 2px 8px}
+
+.mb-ring b{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
+.mb-ring b small{margin-top:2px}
 </style>
 </head>
 <body>
 <div class="test-badge">TEST · 시안</div>
+<script>/* 효과음: 앱에서 직접 만든 소리(WAV)를 <audio>로 재생. 외부 음원 없음 */
+window.ExpoTone=(function(){var cache={};function wav(seq){var sr=22050,len=0;seq.forEach(function(n){len=Math.max(len,(n[1]+n[2])*sr)});len=Math.ceil(len+sr*.05);var d=new Float32Array(len);
+seq.forEach(function(n){var f=n[0],s=Math.floor(n[1]*sr),L=Math.floor(n[2]*sr);for(var i=0;i<L&&s+i<len;i++){var t=i/sr,env=Math.min(1,i/(sr*.006))*Math.exp(-3.4*i/L),ph=(t*f)%1,tri=4*Math.abs(ph-.5)-1;d[s+i]+=(tri*.75+Math.sin(6.2832*f*t)*.25)*env*.34}});
+var b=new Uint8Array(44+len*2),dv=new DataView(b.buffer);function w(o,s){for(var i=0;i<s.length;i++)b[o+i]=s.charCodeAt(i)}w(0,'RIFF');dv.setUint32(4,36+len*2,true);w(8,'WAVEfmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,sr,true);dv.setUint32(28,sr*2,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);w(36,'data');dv.setUint32(40,len*2,true);
+for(var i=0;i<len;i++)dv.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]))*32767,true);var s='';for(var j=0;j<b.length;j+=8192)s+=String.fromCharCode.apply(null,b.subarray(j,j+8192));return 'data:audio/wav;base64,'+btoa(s)}
+return function(seq){try{if(localStorage.getItem('expo26_sound')==='0')return false;var k=JSON.stringify(seq),u=cache[k]||(cache[k]=wav(seq));var a=new Audio(u);a.volume=1;var p=a.play();if(p&&p.catch)p.catch(function(){});return true}catch(e){return false}}})();</script>
 <div id="intro"><div class="ishop"><div class="aw"></div>
 <div class="ibd"><div id="introA"><div class="k">EDUTECH POP-UP STORE</div><div class="nm" id="introNm"></div><div class="ev">2026 경남 에듀테크 시연 및 설명회</div><div class="op">OPEN</div></div>
 <div id="introB" class="how" hidden><div class="k">이렇게 즐겨요</div>
@@ -747,7 +793,7 @@ if(skip){el.remove();return}try{sessionStorage.setItem('expo26_intro','1')}catch
 var first=true;try{first=!localStorage.getItem('expo26_seen')}catch(e){}
 var t=['에듀테크','팝업스토어'],nm=document.getElementById('introNm'),n=0;nm.innerHTML=t.map(function(l,li){return (li?'<br>':'')+(li?'<em>':'')+l.split('').map(function(ch){return ch===' '?' ':'<span style="animation-delay:'+(0.95+(n++)*0.07)+'s">'+ch+'</span>'}).join('')+(li?'</em>':'')}).join('');
 ['#D97C73','#3FA9A8','#2B3566','#7DB84A','#D97C73','#3FA9A8'].forEach(function(c,i){var d=document.createElement('i');d.className='cd';d.style.cssText='--c:'+c+';--d:'+(1.2+i*0.13)+'s;left:'+(8+i*16)+'%';el.appendChild(d)});
-function chime(){try{if(localStorage.getItem('expo26_sound')==='0')return;var A=new (window.AudioContext||window.webkitAudioContext)(),t=A.currentTime;[[783.99,0,.2],[1046.5,.12,.24],[1318.5,.25,.42]].forEach(function(n){var o=A.createOscillator(),g=A.createGain();o.type='triangle';o.frequency.value=n[0];g.gain.setValueAtTime(.0001,t+n[1]);g.gain.exponentialRampToValueAtTime(.13,t+n[1]+.02);g.gain.exponentialRampToValueAtTime(.0001,t+n[1]+n[2]);o.connect(g);g.connect(A.destination);o.start(t+n[1]);o.stop(t+n[1]+n[2]+.05)})}catch(e){}}var rang=false;var stage=0,done=false,close=function(){if(done)return;done=true;try{localStorage.setItem('expo26_seen','1')}catch(e){}el.classList.add('up');setTimeout(function(){el.remove()},650)};
+function chime(){window.ExpoTone&&window.ExpoTone([[783.99,0,.22],[1046.5,.13,.26],[1318.5,.27,.5]])}var rang=false;var stage=0,done=false,close=function(){if(done)return;done=true;try{localStorage.setItem('expo26_seen','1')}catch(e){}el.classList.add('up');setTimeout(function(){el.remove()},650)};
 var how=function(){if(stage)return;stage=1;document.getElementById('introA').hidden=true;document.getElementById('introB').hidden=false;document.getElementById('introSkip').style.display='none'};
 var next=function(){if(first&&!stage)how();else if(!first)close()};
 el.addEventListener('click',function(e){if(!rang){rang=true;chime()}if(e.target.id==='introGo')close();else next()});setTimeout(next,first?3000:2700)})();</script>
@@ -824,6 +870,7 @@ el.addEventListener('click',function(e){if(!rang){rang=true;chime()}if(e.target.
   <section id="v-gacha" class="hide">
     <div class="coins"><div><div class="k" id="coinK">VENDING COIN</div><div class="v" id="coinV">0개</div></div><div class="r" id="coinR">캔디 5개 = 코인 1개</div></div>
     <div class="earn" data-earn="1"></div>
+    <div id="testBar" class="hide" style="margin:8px 16px 0"><button class="btn o sm" id="testCoin">테스트: 코인 +1</button> <span class="small" style="margin:0">테스트 주소에서만 보여요</span></div>
     <div id="gachaBox">
       <div class="vm" id="vm">
         <div class="vm-top"><b>캔디 자판기</b><span>EDUTECH CANDY</span></div>
@@ -838,19 +885,19 @@ el.addEventListener('click',function(e){if(!rang){rang=true;chime()}if(e.target.
     </div>
     <div id="rouletteBox" class="hide"><div class="wheel-wrap"><div class="pin"></div><div class="wheel" id="wheel"></div><div class="hub">EVENT</div></div></div>
     <div class="sec" id="spinWrap" style="margin-top:10px"><button class="btn c" id="spinBtn">룰렛 돌리기</button></div>
-    <div class="prize" id="prize"><div class="small" id="prizeK" style="margin:0">캔 속 선물</div><div class="p" id="prizeP">-</div><div class="small">운영 부스에서 이 화면을 보여 주세요</div></div>
+    <div class="prize" id="prize"><div class="small" id="prizeK" style="margin:0">캔 속 선물</div><div class="p" id="prizeP">-</div><div class="small" id="prizeS">운영 부스에서 이 화면을 보여 주세요</div></div>
     <div class="hist" id="hist"></div>
     <div class="special" id="special"><div class="awning sm"></div><div class="in" id="specialIn"></div></div>
   </section>
 
   <!-- 내 쪽지함 -->
   <section id="v-my" class="hide">
-    <div class="h2">내 체험 쪽지</div>
-    <div class="receiptlist" id="myReviews"></div>
-    <div class="h2">내 이벤트 기록</div>
-    <div class="hist" id="myHist" style="margin-top:0"></div>
-    <div class="h2">내 정보</div>
-    <div class="sec"><div class="card"><div class="card-b" id="myInfo"></div></div></div>
+    <div class="myboard" id="myBoard"></div>
+    <div class="myseg" id="mySeg"><button data-p="rev" class="on">체험 쪽지</button><button data-p="gift">뽑은 경품</button><button data-p="plan">코스·상담</button><button data-p="info">내 정보</button></div>
+    <div class="mypane" data-p="rev"><div class="receiptlist" id="myReviews"></div></div>
+    <div class="mypane hide" data-p="gift"><div class="hist" id="myHist" style="margin-top:0"></div></div>
+    <div class="mypane hide" data-p="plan"><div id="myPlan"></div></div>
+    <div class="mypane hide" data-p="info"><div class="sec"><div class="card"><div class="card-b" id="myInfo"></div></div></div></div>
   </section>
 
   <footer class="st-footer">
@@ -880,14 +927,14 @@ el.addEventListener('click',function(e){if(!rang){rang=true;chime()}if(e.target.
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="data.js?v=12100625"></script>
-<script src="intro.js?v=12100625"></script>
-<script src="sync.js?v=12100625"></script>
-<script src="app.js?v=12100625"></script>
-<script src="admin.js?v=12100625"></script>
-<script src="consult.js?v=12100625"></script>
-<script src="chat.js?v=12100625"></script>
-<script src="pick.js?v=12100625"></script>
+<script src="data.js?v=12100644"></script>
+<script src="intro.js?v=12100644"></script>
+<script src="sync.js?v=12100644"></script>
+<script src="app.js?v=12100644"></script>
+<script src="admin.js?v=12100644"></script>
+<script src="consult.js?v=12100644"></script>
+<script src="chat.js?v=12100644"></script>
+<script src="pick.js?v=12100644"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
 </body>
 </html>

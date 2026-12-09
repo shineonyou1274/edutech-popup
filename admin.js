@@ -222,22 +222,36 @@ function qr(){
 
 /* ---- 이벤트 설정 ---- */
 function event(){
-  const C=S.config();pz=pz||JSON.parse(JSON.stringify(C.prizes));
-  const PAL=['#E8798A','#3FA9A8','#46558F','#E57B73','#7DB84A','#9AA3C7'];
-  const sp={};S.log().filter(e=>e.type==='spin').forEach(e=>sp[e.prize]=(sp[e.prize]||0)+1);
-  body(`<div class="panel"><div class="ph"><span>이벤트 (자판기 / 룰렛)</span><span>경품은 운영실 값</span></div><div class="pb">
+  const C=S.config();if(!pz)pz={gifts:JSON.parse(JSON.stringify(C.gifts)),consolName:C.consolName,againPct:C.againPct,expectV:C.expectV,expectS:C.expectS,pace:C.pace,maxSpins:C.maxSpins,stock:null};
+  const ds=B.dates,inp='padding:7px;border:1.5px solid var(--line);border-radius:8px';
+  if(!pz.stock&&SY().stock){pz.stock={};Promise.all(ds.map(d=>SY().stock.get(d.iso).then(x=>pz.stock[d.iso]=x).catch(()=>pz.stock[d.iso]={}))).then(()=>{if(tab==='event')renderRoom()})}
+  const st=(iso,k)=>+((pz.stock||{})[iso]||{})[k]||0;
+  body(`<div class="panel"><div class="ph"><span>이벤트 설정</span><span>자판기 / 룰렛</span></div><div class="pb">
   <div class="fld"><label>모양</label><select id="evStyle"><option value="gacha" ${C.eventStyle==='gacha'?'selected':''}>캔디 자판기</option><option value="roulette" ${C.eventStyle==='roulette'?'selected':''}>이벤트 룰렛</option></select></div>
   <div class="arow"><div class="fld" style="flex:1"><label>캔디 몇 개 = 코인 1개</label><input id="nSpin" type="number" min="1" value="${C.stampsPerSpin}"></div><div class="fld" style="flex:1"><label>경품 수령 확인 번호(운영진만)</label><input id="stPin" inputmode="numeric" value="${esc(C.staffPin)}"></div>
-  <div class="fld" style="flex:1"><label>상담 코너 반짝이 캔디 = 캔디 몇 개 몫</label><input id="cw" type="number" min="1" value="${C.consultWeight}"></div></div>
-  <div class="sub">경품 (확률 = 가중치 비율)</div>
-  ${pz.map((p,i)=>`<div class="arow" style="margin-top:6px"><input data-i="${i}" data-k="name" value="${esc(p.name)}" style="flex:1;padding:7px;border:1.5px solid var(--line);border-radius:8px"><input data-i="${i}" data-k="weight" type="number" min="0" value="${p.weight}" style="width:64px;padding:7px;border:1.5px solid var(--line);border-radius:8px">
-    <select data-i="${i}" data-k="color" style="padding:7px;border-radius:8px">${PAL.map(c=>`<option value="${c}" ${p.color===c?'selected':''} style="background:${c}">${c}</option>`).join('')}</select><span style="width:20px;height:20px;border-radius:50%;background:${p.color}"></span><button class="abtn o" data-del="${i}">×</button></div>`).join('')}
-  <div class="arow" style="margin-top:8px"><button class="abtn o" id="pzAdd">+ 경품</button><button class="abtn c" id="evSave">저장</button></div>
-  <div class="sub">결과 집계</div><div class="small">${Object.entries(sp).map(([k,v])=>`${esc(k)} <b>${v}</b>`).join(' · ')||'아직 없어요'}</div></div></div>`);
-  $$('#adBody [data-k]').forEach(x=>x.onchange=()=>{const p=pz[x.dataset.i];p[x.dataset.k]=x.dataset.k==='weight'?+x.value:x.value;if(x.dataset.k==='color')renderRoom()});
-  $$('#adBody [data-del]').forEach(x=>x.onclick=()=>{if(pz.length<=2)return toast('경품은 2개 이상');pz.splice(+x.dataset.del,1);renderRoom()});
-  $('#pzAdd').onclick=()=>{pz.push({name:'새 경품',weight:1,color:'#3FA9A8'});renderRoom()};
-  $('#evSave').onclick=()=>{S.saveConfig({prizes:pz,eventStyle:$('#evStyle').value,stampsPerSpin:Math.max(1,+$('#nSpin').value||5),consultWeight:Math.max(1,+$('#cw').value||1),staffPin:($('#stPin').value||'1214').trim()});toast('저장했어요')};
+  <div class="fld" style="flex:1"><label>상담 코너 캔디 = 캔디 몇 개 몫</label><input id="cw" type="number" min="1" value="${C.consultWeight}"></div></div></div></div>
+  <div class="panel"><div class="ph"><span>경품 수량과 확률</span><span>수량만 넣으면 확률은 자동</span></div><div class="pb">
+  <p class="small" style="margin-top:0">경품 이름과 날짜별 <b>총 수량</b>만 넣어 주세요. 남은 수량 안에서만 당첨되고, 다 나가면 더 안 나와요. 지금 값은 확정 전 <b>임시 예시</b>예요.</p>
+  <div class="arow"><div class="fld" style="flex:1"><label>하루 예상 방문 선생님 수</label><input id="exV" type="number" min="1" value="${pz.expectV}"></div><div class="fld" style="flex:1"><label>1인 평균 뽑기 횟수</label><input id="exS" type="number" min="0.1" step="0.1" value="${pz.expectS}"></div><div class="fld" style="flex:1"><label>1인당 하루 최대 뽑기(0=제한 없음)</label><input id="mxS" type="number" min="0" value="${pz.maxSpins}"></div></div>
+  <div class="tbl" style="margin-top:10px"><table><thead><tr><th>경품 이름</th>${ds.map(d=>`<th>${d.label} 수량</th>`).join('')}${ds.map(d=>`<th>${d.label} 나감</th>`).join('')}<th>예상 확률</th><th></th></tr></thead><tbody>
+  ${pz.gifts.map((g,i)=>`<tr><td><input data-g="${i}" data-k="name" value="${esc(g.name)}" style="${inp};width:100%;min-width:120px"></td>${ds.map(d=>`<td><input data-g="${i}" data-q="${d.iso}" type="number" min="0" value="${+(g.qty&&g.qty[d.iso])||0}" style="${inp};width:74px"></td>`).join('')}${ds.map(d=>`<td class="n">${st(d.iso,'g'+i)}</td>`).join('')}<td class="n" data-pct="${i}"></td><td><button class="abtn o" data-del="${i}">×</button></td></tr>`).join('')}
+  <tr><td><input id="csN" value="${esc(pz.consolName)}" style="${inp};width:100%"></td>${ds.map(()=>'<td class="small">남는 만큼</td>').join('')}${ds.map(d=>`<td class="n">${st(d.iso,'c')}</td>`).join('')}<td class="n" id="pctC"></td><td></td></tr>
+  </tbody></table></div>
+  <div class="arow" style="margin-top:8px"><button class="abtn o" id="pzAdd">+ 경품</button><label class="small"><input type="checkbox" id="pcOn" ${pz.pace?'checked':''}> 시간대 쏠림 방지(10~17시에 걸쳐 나눠 풀기)</label><span class="small">꽝일 때 '한 번 더!' 확률 <input id="agP" type="number" min="0" max="50" value="${pz.againPct}" style="${inp};width:60px"> %</span></div>
+  <div class="small" id="calcOut" style="margin-top:10px;padding:10px;border-radius:10px;background:#f4f1e8;color:var(--ink)"></div>
+  <div class="arow" style="margin-top:10px"><button class="abtn c" id="evSave">저장</button><span class="small">저장하면 앱에 바로 반영돼요. '나감'은 서버에 기록된 실제 당첨 수예요.</span></div></div></div>`);
+  const read=()=>{$$('#adBody [data-g][data-k]').forEach(x=>pz.gifts[x.dataset.g].name=x.value);$$('#adBody [data-q]').forEach(x=>{const g=pz.gifts[x.dataset.g];g.qty=g.qty||{};g.qty[x.dataset.q]=Math.max(0,+x.value||0)});
+    pz.consolName=$('#csN').value.trim()||'응원 캔디 · 다음 기회에!';pz.expectV=Math.max(1,+$('#exV').value||1);pz.expectS=Math.max(.1,+$('#exS').value||1);pz.maxSpins=Math.max(0,+$('#mxS').value||0);pz.pace=$('#pcOn').checked;pz.againPct=Math.max(0,Math.min(50,+$('#agP').value||0))};
+  const calc=()=>{read();const N=Math.round(pz.expectV*pz.expectS);const per=ds.map(d=>pz.gifts.reduce((a,g)=>a+(+(g.qty&&g.qty[d.iso])||0),0));
+    pz.gifts.forEach((g,i)=>{const el=document.querySelector(`[data-pct="${i}"]`);if(el)el.textContent=ds.map(d=>((+(g.qty&&g.qty[d.iso])||0)/N*100).toFixed(1)+'%').join(' / ')});
+    $('#pctC').textContent=ds.map((d,k)=>Math.max(0,(1-per[k]/N)*100).toFixed(1)+'%').join(' / ');
+    $('#calcOut').innerHTML=`하루 예상 뽑기 <b>${N}회</b> (선생님 ${pz.expectV}명 × ${pz.expectS}회) · 준비 수량 ${ds.map((d,k)=>`${d.label} <b>${per[k]}개</b>`).join(', ')} · 총 <b>${per.reduce((a,b)=>a+b,0)}개</b><br>`+
+      ds.map((d,k)=>per[k]>N?`<span style="color:var(--coral2)">${d.label}: 준비 수량이 예상 뽑기보다 많아요. ${per[k]-N}개쯤 남을 수 있어요.</span>`:`${d.label}: 뽑기 ${N}회 중 당첨 약 ${Math.round(per[k]/N*100)}%, 꽝 약 ${Math.round((1-per[k]/N)*100)}%`).join('<br>')+
+      `<br>방문이 예상보다 많으면 당첨률이 내려가고, 적으면 끝날 무렵 남을 수 있어요. 수량이 0인 경품은 나오지 않아요.`};
+  $$('#adBody .pb input').forEach(x=>x.oninput=calc);calc();
+  $$('#adBody [data-del]').forEach(x=>x.onclick=()=>{read();if(pz.gifts.length<=1)return toast('경품은 1개 이상');pz.gifts.splice(+x.dataset.del,1);renderRoom()});
+  $('#pzAdd').onclick=()=>{read();if(pz.gifts.length>=8)return toast('경품은 8종까지');const q={};ds.forEach(d=>q[d.iso]=0);pz.gifts.push({name:'새 경품',qty:q});renderRoom()};
+  $('#evSave').onclick=()=>{read();S.saveConfig({gifts:pz.gifts,consolName:pz.consolName,againPct:pz.againPct,expectV:pz.expectV,expectS:pz.expectS,pace:pz.pace,maxSpins:pz.maxSpins,eventStyle:$('#evStyle').value,stampsPerSpin:Math.max(1,+$('#nSpin').value||5),consultWeight:Math.max(1,+$('#cw').value||1),staffPin:($('#stPin').value||'1214').trim()});toast('저장했어요')};
 }
 
 /* ---- 추첨 ---- */

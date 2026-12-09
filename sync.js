@@ -74,6 +74,13 @@ X.consults={
   remove(id){return adb.doc('consults/'+id).delete()}
 };
 
+/* ---- 자판기 경품 재고(날짜별 나간 수). 남은 수량 안에서만 뽑히게 서버에서 한 건씩 처리 ---- */
+X.stock={
+  draw(day,choose){const ref=db.doc('stock/'+day);return db.runTransaction(async tx=>{const sn=await tx.get(ref);const cur=sn.exists?sn.data():{};const key=choose(cur);const up={};up[key]=(+cur[key]||0)+1;if(sn.exists)tx.update(ref,up);else tx.set(ref,up);return key})},
+  bump(day,key){const up={};up[key]=firebase.firestore.FieldValue.increment(1);return db.doc('stock/'+day).set(up,{merge:true})},
+  get(day){return (X.admin&&adb?adb:db).doc('stock/'+day).get().then(sn=>sn.exists?sn.data():{})}
+};
+
 /* ---- 운영실 ---- */
 X.adminLogin=async function(pw){
   if(!aapp){aapp=firebase.initializeApp(FB,'ops');aauth=aapp.auth();adb=aapp.firestore()}
@@ -94,7 +101,7 @@ X.adminLoad=async function(){
   return X.adminData};
 /* 행사 전 테스트 기록 비우기(설정·배정은 유지) */
 X.adminWipeRecords=async function(){
-  for(const c of ['users','leads','raffle','surveys','consults']){const q=await adb.collection(c).get();let b=adb.batch(),n=0;
+  for(const c of ['users','leads','raffle','surveys','consults','stock']){const q=await adb.collection(c).get();let b=adb.batch(),n=0;
     for(const d of q.docs){b.delete(d.ref);if(++n%400===0){await b.commit();b=adb.batch()}}await b.commit()}
   await adb.doc('config/draw').delete().catch(()=>{});orig.set(K.draw,[]);await X.adminLoad()};
 })();
