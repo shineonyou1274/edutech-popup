@@ -7,7 +7,7 @@ const LEVELS=['초등','중등','고등','특수','유치원','기타'];
 const ZC={demo:'#3FA9A8',consult:'#E57B73'};
 const PAL=['#E8798A','#3FA9A8','#46558F','#E57B73'];
 /* 분류 순서와 색: 전과목 → 교과 → 독서·마음 → 정보·코딩 → 평가 → 콘텐츠·협업 → 업무·클라우드 → 기기 */
-const TAG_GROUPS=[['전과목',['전과목'],'#E8A93A'],['교과',['수학','영어','과학','음악'],'#5B8DD6'],['독서·마음',['독서','사회정서'],'#6FAE45'],['정보·코딩',['정보·코딩'],'#9B7BD4'],['평가',['평가'],'#E0685F'],['콘텐츠·협업',['콘텐츠제작','협업·퀴즈'],'#E8798A'],['업무·클라우드',['업무','클라우드'],'#3FA9A8'],['기기',['하드웨어'],'#8A8FA8'],['기타',['추가신청'],'#B9BED3']];
+const TAG_GROUPS=[['전과목',['전과목'],'#E8A93A'],['교과',['수학','영어','과학','음악'],'#5B8DD6'],['독서·마음',['독서','사회정서'],'#6FAE45'],['정보·코딩',['정보·코딩'],'#9B7BD4'],['평가',['평가'],'#E0685F'],['콘텐츠·협업',['콘텐츠 제작','콘텐츠제작','협업·퀴즈'],'#E8798A'],['업무·클라우드',['업무','클라우드'],'#3FA9A8'],['기기',['하드웨어'],'#8A8FA8'],['기타',['추가 신청','추가신청'],'#B9BED3']];
 const TAG_ORDER=TAG_GROUPS.flatMap(g=>g[1]);
 const tagGroup=t=>TAG_GROUPS.find(g=>g[1].includes(t))||TAG_GROUPS[TAG_GROUPS.length-1];
 const tagColor=t=>tagGroup(t)[2];
@@ -215,6 +215,9 @@ function renderGrid(){
    <div class="gB">${Bs.map(it=>cell(it,'')).join('')}</div>
    <div class="gA" style="--gh:${gh}px"><i class="road" style="grid-column:2;grid-row:1/span ${rows+1}"></i><i class="road" style="grid-column:5;grid-row:1/span ${rows+1}"></i>
    ${r1>3?`<span class="gnote c" style="grid-column:3/5;grid-row:1/${r1}">↑ 상담 코너<br>1:1로 편하게</span>`:''}
+   ${(()=>{const zs={L:{},C:{},R:{}};As.forEach(it=>{const b=bs.find(x=>x.code===it.code);if(!b||!b.c)return;const c=colOf(it.x),z=c===1?'L':c===6?'R':'C',g=tagGroup(b.c.tag)[0];zs[z][g]=(zs[z][g]||0)+1});
+      const top=z=>Object.entries(zs[z]).sort((x,y)=>y[1]-x[1]).slice(0,2).map(x=>x[0]).join(', ');const r2=Math.max(...isl)+2,mid=isl.slice().sort((x,y)=>x-y),gapS=mid[Math.floor(mid.length/2)-1]+2,gapE=mid[Math.floor(mid.length/2)];
+      return (gapE-gapS>=3&&top('L')&&top('R')?`<span class="gnote z" style="grid-column:3/5;grid-row:${gapS}/${gapE}">← ${esc(top('L'))}<br>${esc(top('R'))} →</span>`:'')+(top('C')&&rows-r2>=2?`<span class="gnote z" style="grid-column:3/5;grid-row:${r2}/${rows}">가운데: ${esc(top('C'))}</span>`:'')})()}
    ${As.map(it=>cell(it,`grid-column:${colOf(it.x)};grid-row:${rowOf(it.y)}/span 2`)).join('')}
    ${info?`<div class="gfac" style="grid-column:6;grid-row:${rows}/span 2">안내 부스</div>`:''}
    ${door?`<div class="gfac door" style="grid-column:3/5;grid-row:${rows}/span 2">↑ 출입구 (로비)</div>`:''}</div>
