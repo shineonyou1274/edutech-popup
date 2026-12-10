@@ -95,7 +95,7 @@ X.adminSetPassword=async function(pw){if(!aauth||!aauth.currentUser)throw new Er
 X.adminLogout=async function(){X.admin=false;X.adminData=null;if(aauth)await aauth.signOut().catch(()=>{});emit()};
 X.adminLoad=async function(){
   const [us,ls,rs,ss,dr]=await Promise.all(['users','leads','raffle','surveys'].map(c=>adb.collection(c).get()).concat([adb.doc('config/draw').get()]));
-  const log=[],people=[];us.forEach(d=>{const x=d.data();(x.log||[]).forEach(e=>log.push(e));if(x.me)people.push({uid:x.lid,name:x.me.name,level:x.me.level,upd:x.upd})});
+  const log=[],people=[];us.forEach(d=>{const x=d.data();(x.log||[]).forEach(e=>log.push(e));if(x.me){const m=x.me;people.push({uid:x.lid,name:m.name,level:m.level,upd:x.upd,stamps:Object.keys(m.stamps||{}).length,reviews:Object.keys(m.reviews||{}).length,spins:(m.spins||[]).filter(z=>!z.test),surveyDone:!!m.surveyDone,special:m.special||null,raffleNo:m.raffleNo||''})}});
   const flat=q=>{const a=[];q.forEach(d=>(d.data().items||[]).forEach(i=>a.push(i)));return a};
   X.adminData={log:log.sort((a,b)=>a.t-b.t),raffle:flat(rs).sort((a,b)=>a.t-b.t),leads:flat(ls),surveys:flat(ss),people,loaded:Date.now(),counts:{users:us.size}};
   orig.set(K.draw,dr.exists?(dr.data().win||[]):[]);

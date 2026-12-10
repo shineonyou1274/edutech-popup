@@ -77,7 +77,7 @@ const spinsToday=()=>me.spins.filter(s=>s.day===drawDay()&&!s.special).length;
 const spinCap=()=>{const m=+cfg().maxSpins||0;return m>0&&spinsToday()>=m};
 const hasSpecial=()=>!!(me.special&&!me.special.used);
 const coins=()=>Math.max(0,Math.floor(candies()/cfg().stampsPerSpin)+again()+(+me.testCoins||0)+(me.special?1:0)-me.spins.length);
-function grantSpecial(){if(me.special)return;me.special={t:Date.now(),used:false};save();setTimeout(()=>{try{renderGacha();renderHome()}catch(e){}},0);setTimeout(()=>{toast('스페셜 뽑기권 1장이 생겼어요!');sfx('coin')},300)}
+function grantSpecial(){if(me.special||!cfg().specialOn)return;me.special={t:Date.now(),used:false};save();setTimeout(()=>{try{renderGacha();renderHome()}catch(e){}},0);setTimeout(()=>{toast('스페셜 뽑기권 1장이 생겼어요!');sfx('coin')},300)}
 const evName=()=>cfg().eventStyle==='roulette'?'룰렛':'경품 뽑기';
 const CANS=[['수업 반짝','민트','#3FA9A8'],['채점 해방','레몬','#F0C24B',1],['칼퇴 요정','콜라','#46558F'],['뚝딱 제작','딸기','#E8798A'],['삐빅 로봇','소다','#6FB6E0'],['마음 포근','복숭아','#F2A488'],['술술 독서','청포도','#8CC063'],['수학 든든','밀크','#F3E7CF',1],['함께 톡톡','사과','#D9605A']];
 
@@ -103,7 +103,7 @@ function renderHome(){
   $('#pills').innerHTML=[`<span class="pill c">뽑기권 ${ck}장</span>`,
     c.reviewOn?`<span class="pill">체험 후기 ${Object.keys(me.reviews).length}건</span>`:'',
     me.raffleNo?`<span class="pill t">추첨 응모 완료</span>`:''].join('');
-  $('#surveyStripSub').textContent=me.raffleNo?'응모 완료!':(me.surveyDone?'추첨 응모가 남았어요':'뽑기권 1장 + 추첨 응모');
+  {const b=$('#surveyStrip b');if(b)b.textContent=cfg().specialOn?'설문 1분 → 바로 뽑기':'설문 1분 → 추첨'}$('#surveyStripSub').textContent=me.raffleNo?'응모 완료!':(me.surveyDone?'추첨 응모가 남았어요':(cfg().specialOn?'뽑기권 1장 + 추첨 응모':'나가기 전에 꼭!'));
   $('#surveyStripOk').textContent=me.raffleNo?'DONE':'GO';
   $('#quizCtaSub').textContent=me.course&&me.course.flavor!=='pick'?`내 맛: ${me.course.flavor}`:'질문 5개 추천 코스';
   {const tc=$('#tlCandy');if(tc)tc.textContent=ck?`뽑기권 ${ck}장! 뽑으러 가요`:`스탬프 ${tot}개 · ${left}개 더 모으면 1번`;const tv=$('#tlVend');if(tv)tv.classList.toggle('ready',ck>0&&!spinCap());
@@ -436,7 +436,7 @@ $('#spinBtn').onclick=async()=>{
   const c=cfg(),pz=S.prizeList(c),pname=await drawPrize(sp);
   if(pname==null){busy=false;renderGacha();toast('연결이 잠깐 끊겼어요. 스페셜 뽑기는 연결된 뒤에 눌러 주세요');return}
   const p={name:pname},idx=Math.max(0,pz.findIndex(x=>x.name===pname));
-  const finish=()=>{busy=false;me.spins.push({t:Date.now(),prize:p.name,day:drawDay(),style:c.eventStyle,special:sp||undefined,test:TESTMODE||undefined});if(sp)me.special.used=true;save();S.addLog({type:'spin',uid:me.uid,day,prize:p.name});
+  const finish=()=>{busy=false;me.spins.push({t:Date.now(),prize:p.name,day:drawDay(),style:c.eventStyle,special:sp||undefined,test:TESTMODE||undefined});if(sp)me.special.used=true;save();S.addLog({type:'spin',uid:me.uid,day:drawDay(),prize:p.name,kind:sp?'special':'normal'});
     $('#prizeP').textContent=p.name;{const ps=$('#prizeS'),ng=p.name==='한 번 더!'||p.name===c.consolName;if(ps)ps.textContent=p.name==='한 번 더!'?'뽑기권이 한 장 더 생겼어요. 한 번 더 눌러 보세요':(ng?(sp?'준비한 경품이 모두 나갔어요. 추첨 응모는 그대로예요':'부스를 더 돌면 또 뽑을 수 있어요'):'운영 부스에서 이 화면을 보여 주세요')}$('#prize').classList.add('on');setTimeout(()=>{try{$('#prize').scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}},80);const r=$('#prize').getBoundingClientRect();{const ng=p.name===c.consolName;if(p.name==='한 번 더!')sfx('again');else if(ng)sfx('lose');else{sfx('win');buzz([60,40,60,40,120]);sparkle(r.left+r.width/2,r.top+20,34)}}renderGacha();renderHome()};
   if(c.eventStyle==='roulette'){$('#prizeK').textContent='룰렛 선물';const seg=360/pz.length;rot=rot-rot%360+360*6+(360-(idx*seg+seg/2));$('#wheel').style.transform=`rotate(${rot}deg)`;setTimeout(finish,4300);return}
   const vm=$('#vm'),cans=$$('#dome .can'),ci=Math.floor(Math.random()*cans.length),can=cans[ci],out=$('#outcap'),cn=CANS[ci];
@@ -460,8 +460,8 @@ function renderSpecial(){
     {const g=$('#spGo');if(g)g.onclick=()=>$('#vm').scrollIntoView({behavior:'smooth',block:'center'})}return}
 
   const step=me.surveyDone?2:1;
-  let h=`<div class="t">설문 1분 → 바로 뽑기 + 추첨</div><div class="small" style="margin-top:2px">설문을 내면 스페셜 뽑기권 1장이 바로 생기고, 경품 추첨에도 응모돼요.</div>
-  <div class="steps"><span class="${step>=1?'on':''}">① 설문</span><span class="${step>=2?'on':''}">② 스페셜 뽑기 + 추첨 응모</span></div>`;
+  const spOn=cfg().specialOn;let h=`<div class="t">${spOn?'설문 1분 → 바로 뽑기 + 추첨':'설문 1분 → 추첨 응모'}</div><div class="small" style="margin-top:2px">${spOn?'설문을 내면 스페셜 뽑기권 1장이 바로 생기고, 경품 추첨에도 응모돼요.':'설문에 참여하면 경품 추첨에 응모돼요.'}</div>
+  <div class="steps"><span class="${step>=1?'on':''}">① 설문</span><span class="${step>=2?'on':''}">② ${spOn?'스페셜 뽑기 + ':''}추첨 응모</span></div>`;
   if(step===1){
     if(c.surveyMode==='external'){
       h+=`<button class="btn n" id="svGo" ${c.surveyUrl?'':'disabled'}>${c.surveyUrl?'설문 하러 가기 ↗':'설문 링크를 곧 열어요'}</button>

@@ -61,15 +61,23 @@ function stats(){
   const rows=statRows(stDay),log=S.log();
   const people=new Set(log.filter(e=>e.day===stDay).map(e=>e.uid)).size;
   const sum=k=>rows.reduce((a,r)=>a+r[k],0);
+  const spins=log.filter(e=>e.type==='spin'),spD=spins.filter(e=>e.day===stDay),spS=spD.filter(e=>e.kind==='special'),spN=spD.filter(e=>e.kind!=='special');
+  const cons=S.config().consolName,isWin=e=>e.prize&&e.prize!==cons&&e.prize!=='한 번 더!';
+  const svN=new Set(log.filter(e=>e.type==='survey'&&e.day===stDay).map(e=>e.uid)).size,rfN=S.raffle().filter(r=>r.day===stDay).length,winN=spD.filter(isWin).length;
+  const ppl=(SY().adminData&&SY().adminData.people)||[];
   body(`<div class="panel"><div class="ph"><span>부스별 현황 · 순위 아님(부스 번호순)</span>${daySel(stDay,d=>{stDay=d;renderRoom()})}</div><div class="pb">
-  <div class="kpi">${[[people,'참여 선생님'],[sum('visit'),'스탬프(방문)'],[sum('review'),'체험 후기'],[S.raffle().length,'추첨 응모']].map(([n,l])=>`<div class="kp"><b>${n}</b><span>${l}</span></div>`).join('')}</div>
-  <div class="tbl"><table><thead><tr><th>부스</th><th>업체 · 서비스</th><th>방문</th><th>후기</th><th>상담 희망</th><th>연락 희망</th></tr></thead><tbody>
+  <div class="kpi">${[[people,'참여 선생님'],[sum('visit'),'체험 스탬프(부스 방문)'],[sum('review'),'체험 후기'],[spN.length,'경품 뽑기(일반)']].map(([n,l])=>`<div class="kp"><b>${n}</b><span>${l}</span></div>`).join('')}</div>
+  <div class="kpi" style="margin-top:8px">${[[svN,'설문 제출'],[spS.length,'스페셜 뽑기'],[rfN,'추첨 응모'],[winN,'경품 당첨(일반+스페셜)']].map(([n,l])=>`<div class="kp"><b>${n}</b><span>${l}</span></div>`).join('')}</div>
+  <div class="small" style="margin:6px 0 10px">설문 제출 ${svN} → 스페셜 뽑기 ${spS.length} → 추첨 응모 ${rfN} (${dayLbl(stDay)} 기준). 뽑기권 기준: 스탬프 ${S.config().stampsPerSpin}개 = 1장.</div>
+  <div class="tbl"><table><thead><tr><th>부스</th><th>업체 · 서비스</th><th>스탬프(방문)</th><th>체험 후기</th><th>상담 희망</th><th>연락 희망</th></tr></thead><tbody>
   ${rows.sort((a,b)=>(a.type>b.type)-(a.type<b.type)||+a.code.slice(2)-+b.code.slice(2)).map(r=>`<tr><td style="font:700 12px var(--mono);white-space:nowrap">${r.code}</td><td>${r.c?`<b>${esc(r.c.company)}</b><br><span class="small">${esc(r.c.service)}</span>`:'<span class="small">배정 전</span>'}</td><td class="n">${r.visit}</td><td class="n">${r.review}</td><td class="n">${r.type==='consult'?r.consult:'-'}</td><td class="n">${r.leads}</td></tr>`).join('')}
   </tbody></table></div>
-  <div class="arow" style="margin-top:10px"><button class="abtn t" id="csvStat">현황 CSV(엑셀)</button><span class="small">별점 평균·순위는 앱에 공개하지 않아요(운영실·업체 보고용).</span></div></div></div>`);
+  <div class="arow" style="margin-top:10px"><button class="abtn t" id="csvStat">현황 CSV(엑셀)</button><button class="abtn o" id="csvSpin">뽑기 기록 CSV</button><button class="abtn o" id="csvPpl">참여 현황 CSV</button><span class="small">별점 평균·순위는 앱에 공개하지 않아요(운영실·업체 보고용).</span></div></div></div>`);
   { const miss=log.filter(e=>e.type==='chatmiss'&&e.q).slice(-60).reverse();
     if(miss.length)$('#adBody').insertAdjacentHTML('beforeend',`<div class="panel"><div class="ph"><span>채팅 추천이 답을 못 찾은 질문 · 최근 ${miss.length}개</span></div><div class="pb"><div class="small" style="margin:0">자주 나오는 말은 추천 사전에 넣거나 안내 부스에서 미리 준비해요.</div>${miss.map(e=>`<div style="padding:6px 0;border-bottom:1px solid var(--line)">${esc(e.q)} <span class="small">${new Date(e.t).toTimeString().slice(0,5)}</span></div>`).join('')}</div></div>`)}
-  $('#csvStat').onclick=()=>csv('부스현황.csv',['날짜','부스','업체명','서비스명','방문','체험후기','상담희망','연락희망'],B.dates.flatMap(d=>statRows(d.iso).map(r=>[d.label,r.code,r.c?r.c.company:'',r.c?r.c.service:'',r.visit,r.review,r.consult,r.leads])));
+  $('#csvSpin').onclick=()=>csv('경품뽑기_기록.csv',['날짜','시각','구분','결과','당첨 여부','참여자 번호'],spins.map(e=>[dayLbl(e.day),new Date(e.t).toTimeString().slice(0,5),e.kind==='special'?'스페셜':'일반',e.prize,isWin(e)?'당첨':(e.prize==='한 번 더!'?'한 번 더':'꽝'),e.uid]));
+  $('#csvPpl').onclick=()=>csv('참여현황.csv',['참여자 번호','닉네임','학교급','체험 스탬프(부스)','체험 후기','뽑기(일반)','뽑기(스페셜)','설문 제출','추첨 응모 번호'],ppl.map(p=>{const sp=p.spins||[];return [p.uid,p.name||'',p.level||'',p.stamps||0,p.reviews||0,sp.filter(z=>!z.special).length,sp.filter(z=>z.special).length,p.surveyDone?'O':'',p.raffleNo||'']}));
+  $('#csvStat').onclick=()=>csv('부스현황.csv',['날짜','부스','업체명','서비스명','체험 스탬프(방문)','체험 후기','상담 희망','연락 희망'],B.dates.flatMap(d=>statRows(d.iso).map(r=>[d.label,r.code,r.c?r.c.company:'',r.c?r.c.service:'',r.visit,r.review,r.consult,r.leads])));
 }
 
 /* ---- 체험 후기 ---- */
@@ -78,7 +86,7 @@ function fmtA(a,Q){return Q.map(q=>{const v=a&&a[q.id];return Array.isArray(v)?v
 function reviews(){
   const C=S.config(),Q=C.reviewQs,list=reviewList(),comps=S.companies();
   rvQ=rvQ||JSON.parse(JSON.stringify(Q));
-  body(`<div class="panel"><div class="ph"><span>체험 후기(후기) · 결과보고용</span><span>${list.length}장</span></div><div class="pb">
+  body(`<div class="panel"><div class="ph"><span>체험 후기 · 결과보고용</span><span>${list.length}건</span></div><div class="pb">
   <div class="arow"><button class="abtn t" id="rvAll">전체 CSV</button><select id="rvCo" style="padding:8px;border-radius:10px;border:1.5px solid var(--line)"><option value="">업체 선택</option>${comps.map(c=>`<option value="${c.id}">${esc(c.company)} · ${esc(c.service)}</option>`).join('')}</select><button class="abtn o" id="rvOne">업체별 CSV</button><button class="abtn o" id="rvEach">업체별 CSV 모두</button></div>
   <div class="sub">문항별 분포</div><div id="rvDist"></div>
   <div class="sub">후기 문항 편집 <span class="small">(예시 문항 · 추가/수정/삭제)</span></div>
@@ -222,15 +230,20 @@ function qr(){
 
 /* ---- 이벤트 설정 ---- */
 function event(){
-  const C=S.config();if(!pz)pz={gifts:JSON.parse(JSON.stringify(C.gifts)),consolName:C.consolName,againPct:C.againPct,expectV:C.expectV,expectS:C.expectS,pace:C.pace,maxSpins:C.maxSpins,specialNoLose:C.specialNoLose,stock:null};
+  const C=S.config();if(!pz)pz={gifts:JSON.parse(JSON.stringify(C.gifts)),consolName:C.consolName,againPct:C.againPct,expectV:C.expectV,expectS:C.expectS,pace:C.pace,maxSpins:C.maxSpins,specialNoLose:C.specialNoLose,specialOn:C.specialOn,expectSurvey:C.expectSurvey,stock:null};
   const ds=B.dates,inp='padding:7px;border:1.5px solid var(--line);border-radius:8px';
   if(!pz.stock&&SY().stock){pz.stock={};Promise.all(ds.map(d=>SY().stock.get(d.iso).then(x=>pz.stock[d.iso]=x).catch(()=>pz.stock[d.iso]={}))).then(()=>{if(tab==='event')renderRoom()})}
   const st=(iso,k)=>+((pz.stock||{})[iso]||{})[k]||0;
   body(`<div class="panel"><div class="ph"><span>이벤트 설정</span><span>경품 뽑기 / 룰렛</span></div><div class="pb">
-  <div class="fld"><label>모양</label><select id="evStyle"><option value="gacha" ${C.eventStyle==='gacha'?'selected':''}>자판기 모양</option><option value="roulette" ${C.eventStyle==='roulette'?'selected':''}>이벤트 룰렛</option></select></div>
+  <div class="fld"><label>모양</label><select id="evStyle"><option value="gacha" ${C.eventStyle==='gacha'?'selected':''}>뽑기 기계 모양</option><option value="roulette" ${C.eventStyle==='roulette'?'selected':''}>이벤트 룰렛</option></select></div>
   <div class="arow"><div class="fld" style="flex:1"><label>스탬프 몇 개 = 뽑기권 1장</label><input id="nSpin" type="number" min="1" value="${C.stampsPerSpin}"></div><div class="fld" style="flex:1"><label>경품 수령 확인 번호(운영진만)</label><input id="stPin" inputmode="numeric" value="${esc(C.staffPin)}"></div>
-  <div class="fld" style="flex:1"><label>상담 코너 스탬프 = 스탬프 몇 개 몫</label><input id="cw" type="number" min="1" value="${C.consultWeight}"></div></div>
+  <div class="fld" style="flex:1"><label>상담 코너 방문 1번 = 스탬프 몇 개</label><input id="cw" type="number" min="1" value="${C.consultWeight}"></div></div>
   <div class="arow" style="margin-top:10px;align-items:flex-end"><div class="fld" style="flex:1"><label>운영실 비밀번호 바꾸기 (6자 이상)</label><input id="npw" type="text" autocomplete="off" placeholder="새 비밀번호"></div><button class="abtn o" id="npwGo">바꾸기</button></div></div></div>
+  <div class="panel"><div class="ph"><span>설문 스페셜 뽑기</span><span>설문 제출 → 뽑기권 1장</span></div><div class="pb">
+  <div class="arow"><div class="fld" style="flex:1"><label>스페셜 뽑기</label><select id="spOn"><option value="1" ${pz.specialOn?'selected':''}>켜기 (설문 내면 뽑기권 1장)</option><option value="0" ${pz.specialOn?'':'selected'}>끄기 (설문은 추첨 응모만)</option></select></div>
+  <div class="fld" style="flex:1"><label>당첨 방식</label><select id="spNL"><option value="1" ${pz.specialNoLose?'selected':''}>꽝 없음 (남은 경품 중에서 반드시 당첨)</option><option value="0" ${pz.specialNoLose?'':'selected'}>일반 확률 (일반 뽑기와 같게)</option></select></div>
+  <div class="fld" style="flex:1"><label>하루 예상 설문 참여 수</label><input id="exSv" type="number" min="0" value="${pz.expectSurvey}"></div></div>
+  <p class="small" style="margin:8px 0 0">1인 1회로 고정이에요(같은 휴대폰 브라우저 기준). 스페셜로 나간 경품도 아래 표의 <b>같은 재고</b>에서 빠지고 '나감'에 함께 잡혀요. 하루 최대 뽑기 횟수에는 넣지 않아요. 경품이 모두 나가면 스페셜도 당첨이 안 돼요.</p></div></div>
   <div class="panel"><div class="ph"><span>경품 수량과 확률</span><span>수량만 넣으면 확률은 자동</span></div><div class="pb">
   <p class="small" style="margin-top:0">경품 이름과 날짜별 <b>총 수량</b>만 넣어 주세요. 남은 수량 안에서만 당첨되고, 다 나가면 더 안 나와요. 지금 값은 확정 전 <b>임시 예시</b>예요.</p>
   <div class="arow"><div class="fld" style="flex:1"><label>하루 예상 방문 선생님 수</label><input id="exV" type="number" min="1" value="${pz.expectV}"></div><div class="fld" style="flex:1"><label>1인 평균 뽑기 횟수</label><input id="exS" type="number" min="0.1" step="0.1" value="${pz.expectS}"></div><div class="fld" style="flex:1"><label>1인당 하루 최대 뽑기(0=제한 없음)</label><input id="mxS" type="number" min="0" value="${pz.maxSpins}"></div></div>
@@ -238,22 +251,26 @@ function event(){
   ${pz.gifts.map((g,i)=>`<tr><td><input data-g="${i}" data-k="name" value="${esc(g.name)}" style="${inp};width:100%;min-width:120px"></td>${ds.map(d=>`<td><input data-g="${i}" data-q="${d.iso}" type="number" min="0" value="${+(g.qty&&g.qty[d.iso])||0}" style="${inp};width:74px"></td>`).join('')}${ds.map(d=>`<td class="n">${st(d.iso,'g'+i)}</td>`).join('')}<td class="n" data-pct="${i}"></td><td><button class="abtn o" data-del="${i}">×</button></td></tr>`).join('')}
   <tr><td><input id="csN" value="${esc(pz.consolName)}" style="${inp};width:100%"></td>${ds.map(()=>'<td class="small">남는 만큼</td>').join('')}${ds.map(d=>`<td class="n">${st(d.iso,'c')}</td>`).join('')}<td class="n" id="pctC"></td><td></td></tr>
   </tbody></table></div>
-  <div class="arow" style="margin-top:8px"><button class="abtn o" id="pzAdd">+ 경품</button><label class="small"><input type="checkbox" id="pcOn" ${pz.pace?'checked':''}> 시간대 쏠림 방지(10~17시에 걸쳐 나눠 풀기)</label><label class="small"><input type="checkbox" id="spNL" ${pz.specialNoLose?'checked':''}> 설문 스페셜 뽑기는 꽝 없이</label><span class="small">꽝일 때 '한 번 더!' 확률 <input id="agP" type="number" min="0" max="50" value="${pz.againPct}" style="${inp};width:60px"> %</span></div>
+  <div class="arow" style="margin-top:8px"><button class="abtn o" id="pzAdd">+ 경품</button><label class="small"><input type="checkbox" id="pcOn" ${pz.pace?'checked':''}> 시간대 쏠림 방지(10~17시에 걸쳐 나눠 풀기)</label><span class="small">꽝일 때 '한 번 더!' 확률 <input id="agP" type="number" min="0" max="50" value="${pz.againPct}" style="${inp};width:60px"> %</span></div>
   <div class="small" id="calcOut" style="margin-top:10px;padding:10px;border-radius:10px;background:#f4f1e8;color:var(--ink)"></div>
   <div class="arow" style="margin-top:10px"><button class="abtn c" id="evSave">저장</button><span class="small">저장하면 앱에 바로 반영돼요. '나감'은 서버에 기록된 실제 당첨 수예요.</span></div></div></div>`);
   const read=()=>{$$('#adBody [data-g][data-k]').forEach(x=>pz.gifts[x.dataset.g].name=x.value);$$('#adBody [data-q]').forEach(x=>{const g=pz.gifts[x.dataset.g];g.qty=g.qty||{};g.qty[x.dataset.q]=Math.max(0,+x.value||0)});
-    pz.consolName=$('#csN').value.trim()||'다음 기회에 · 응원할게요';pz.expectV=Math.max(1,+$('#exV').value||1);pz.expectS=Math.max(.1,+$('#exS').value||1);pz.maxSpins=Math.max(0,+$('#mxS').value||0);pz.pace=$('#pcOn').checked;pz.specialNoLose=$('#spNL').checked;pz.againPct=Math.max(0,Math.min(50,+$('#agP').value||0))};
-  const calc=()=>{read();const N=Math.round(pz.expectV*pz.expectS);const per=ds.map(d=>pz.gifts.reduce((a,g)=>a+(+(g.qty&&g.qty[d.iso])||0),0));
+    pz.consolName=$('#csN').value.trim()||'다음 기회에 · 응원할게요';pz.expectV=Math.max(1,+$('#exV').value||1);pz.expectS=Math.max(.1,+$('#exS').value||1);pz.maxSpins=Math.max(0,+$('#mxS').value||0);pz.pace=$('#pcOn').checked;pz.specialNoLose=$('#spNL').value==='1';pz.specialOn=$('#spOn').value==='1';pz.expectSurvey=Math.max(0,+$('#exSv').value||0);pz.againPct=Math.max(0,Math.min(50,+$('#agP').value||0))};
+  const calc=()=>{read();const nSpin=Math.max(1,+$('#nSpin').value||7);const Nn=Math.round(pz.expectV*pz.expectS),Ns=pz.specialOn?pz.expectSurvey:0,N=Math.max(1,Nn+Ns);const per=ds.map(d=>pz.gifts.reduce((a,g)=>a+(+(g.qty&&g.qty[d.iso])||0),0));
     pz.gifts.forEach((g,i)=>{const el=document.querySelector(`[data-pct="${i}"]`);if(el)el.textContent=ds.map(d=>((+(g.qty&&g.qty[d.iso])||0)/N*100).toFixed(1)+'%').join(' / ')});
     $('#pctC').textContent=ds.map((d,k)=>Math.max(0,(1-per[k]/N)*100).toFixed(1)+'%').join(' / ');
-    $('#calcOut').innerHTML=`하루 예상 뽑기 <b>${N}회</b> (선생님 ${pz.expectV}명 × ${pz.expectS}회) · 준비 수량 ${ds.map((d,k)=>`${d.label} <b>${per[k]}개</b>`).join(', ')} · 총 <b>${per.reduce((a,b)=>a+b,0)}개</b><br>`+
-      ds.map((d,k)=>per[k]>N?`<span style="color:var(--coral2)">${d.label}: 준비 수량이 예상 뽑기보다 많아요. ${per[k]-N}개쯤 남을 수 있어요.</span>`:`${d.label}: 뽑기 ${N}회 중 당첨 약 ${Math.round(per[k]/N*100)}%, 꽝 약 ${Math.round((1-per[k]/N)*100)}%`).join('<br>')+
-      `<br>설문 스페셜 뽑기(1인 1회)는 이 계산에 넣지 않았어요. 설문 참여 예상 인원만큼 경품을 더 잡아 두세요.<br>방문이 예상보다 많으면 당첨률이 내려가고, 적으면 끝날 무렵 남을 수 있어요. 수량이 0인 경품은 나오지 않아요.`};
-  $$('#adBody .pb input').forEach(x=>x.oninput=calc);calc();
+    const sNeed=pz.specialOn&&pz.specialNoLose?Ns:0;
+    $('#calcOut').innerHTML=`하루 예상 뽑기 <b>${N}회</b> = 일반 ${Nn}회(선생님 ${pz.expectV}명 × ${pz.expectS}회)${pz.specialOn?` + 스페셜 ${Ns}회(설문 참여 예상)`:''} · 준비 수량 ${ds.map((d,k)=>`${d.label} <b>${per[k]}개</b>`).join(', ')} · 총 <b>${per.reduce((a,b)=>a+b,0)}개</b><br>`+
+      `<span class="small">참고: 스탬프 ${nSpin}개 = 뽑기권 1장이면 부스 ${nSpin}곳을 돌아야 1번, ${nSpin*2}곳이면 2번이에요(후기 보너스 제외). '1인 평균 뽑기 횟수'는 이 기준으로 잡아 주세요.</span><br>`+
+      ds.map((d,k)=>{if(per[k]>N)return `<span style="color:var(--coral2)">${d.label}: 준비 수량이 예상 뽑기보다 많아요. ${per[k]-N}개쯤 남을 수 있어요.</span>`;
+        if(sNeed){const rest=per[k]-sNeed;return rest<0?`<span style="color:var(--coral2)">${d.label}: 스페셜(꽝 없음) ${sNeed}회를 채우기에 ${-rest}개 모자라요. 뒤에 설문한 선생님은 경품이 없을 수 있어요.</span>`:`${d.label}: 스페셜 ${sNeed}개는 꽝 없이 나가고, 일반 뽑기 ${Nn}회에는 약 ${rest}개가 돌아가요(당첨 약 ${Nn?Math.min(100,Math.round(rest/Nn*100)):0}%)`}
+        return `${d.label}: 뽑기 ${N}회 중 당첨 약 ${Math.round(per[k]/N*100)}%, 꽝 약 ${Math.round((1-per[k]/N)*100)}%`}).join('<br>')+
+      `<br>표의 '예상 확률'은 일반·스페셜을 합친 전체 뽑기 기준이에요. 방문이 예상보다 많으면 당첨률이 내려가고, 적으면 끝날 무렵 남을 수 있어요. 수량이 0인 경품은 나오지 않아요.`};
+  $$('#adBody .pb input').forEach(x=>x.oninput=calc);$$('#adBody .pb select').forEach(x=>x.onchange=calc);calc();
   $$('#adBody [data-del]').forEach(x=>x.onclick=()=>{read();if(pz.gifts.length<=1)return toast('경품은 1개 이상');pz.gifts.splice(+x.dataset.del,1);renderRoom()});
   $('#pzAdd').onclick=()=>{read();if(pz.gifts.length>=8)return toast('경품은 8종까지');const q={};ds.forEach(d=>q[d.iso]=0);pz.gifts.push({name:'새 경품',qty:q});renderRoom()};
   $('#npwGo').onclick=async()=>{const v=$('#npw').value.trim();if(v.length<6)return toast('6자 이상으로 적어 주세요');try{await SY().adminSetPassword(v);$('#npw').value='';toast('비밀번호를 바꿨어요. 다음 로그인부터 새 비밀번호예요')}catch(e){toast(/recent/.test(e&&e.code||'')?'잠그기 후 다시 로그인하고 바꿔 주세요':'바꾸지 못했어요')}};
-  $('#evSave').onclick=()=>{read();S.saveConfig({gifts:pz.gifts,consolName:pz.consolName,againPct:pz.againPct,expectV:pz.expectV,expectS:pz.expectS,pace:pz.pace,maxSpins:pz.maxSpins,specialNoLose:pz.specialNoLose,eventStyle:$('#evStyle').value,stampsPerSpin:Math.max(1,+$('#nSpin').value||5),consultWeight:Math.max(1,+$('#cw').value||1),staffPin:($('#stPin').value||'1214').trim()});toast('저장했어요')};
+  $('#evSave').onclick=()=>{read();S.saveConfig({gifts:pz.gifts,consolName:pz.consolName,againPct:pz.againPct,expectV:pz.expectV,expectS:pz.expectS,pace:pz.pace,maxSpins:pz.maxSpins,specialNoLose:pz.specialNoLose,specialOn:pz.specialOn,expectSurvey:pz.expectSurvey,eventStyle:$('#evStyle').value,stampsPerSpin:Math.max(1,+$('#nSpin').value||7),consultWeight:Math.max(1,+$('#cw').value||1),staffPin:($('#stPin').value||'1214').trim()});toast('저장했어요')};
 }
 
 /* ---- 추첨 ---- */
@@ -290,7 +307,8 @@ function test(){
         if(Math.random()<.4){const a={};Q.forEach(q=>{if(q.type==='stars')a[q.id]=3+Math.floor(Math.random()*3);else if(q.type==='chips')a[q.id]=q.options.filter(()=>Math.random()<.35);else if(q.type==='choice')a[q.id]=q.options[Math.floor(Math.random()*q.options.length)];else if(Math.random()<.3)a[q.id]='수업에 써 보고 싶어요'});log.push({t:Date.now(),type:'review',uid,day,code:b.code,cid:b.cid,a,test:true})}
         if(b.type==='consult'&&Math.random()<.5)log.push({t:Date.now(),type:'consult',uid,day,code:b.code,cid:b.cid,test:true});
         if(Math.random()<.06)L.push({uid,cid:b.cid,company:b.c.company,service:b.c.service,name:names[p%8]+p,contact:'test'+p+'@example.com',level:lv[p%4],day,t:Date.now(),test:true})});
-      if(Math.random()<.5){log.push({t:Date.now(),type:'survey',uid,day,test:true});r.push({no:'R-'+String(r.length+1).padStart(4,'0'),uid,name:names[p%8]+(p+1),level:lv[p%4],tel:Math.random()<.6?'010'+String(Math.floor(1e7+Math.random()*9e7)):'',day,t:Date.now(),test:true})}}
+      {const G=S.config().gifts,cn=S.config().consolName,pick=nl=>(nl||Math.random()<.4)?G[Math.floor(Math.random()*G.length)].name:cn;if(Math.random()<.45)log.push({t:Date.now(),type:'spin',uid,day,prize:pick(false),kind:'normal',test:true});var tsPick=pick}
+      if(Math.random()<.5){log.push({t:Date.now(),type:'survey',uid,day,test:true});if(S.config().specialOn)log.push({t:Date.now(),type:'spin',uid,day,prize:tsPick(S.config().specialNoLose),kind:'special',test:true});r.push({no:'R-'+String(r.length+1).padStart(4,'0'),uid,name:names[p%8]+(p+1),level:lv[p%4],tel:Math.random()<.6?'010'+String(Math.floor(1e7+Math.random()*9e7)):'',day,t:Date.now(),test:true})}}
     S.set(S.K.log,log);S.saveRaffle(r);S.saveLeads(L);toast('가상 방문자 120명')};
   $('#tsWipe').onclick=async()=>{if(prompt('방문·후기·응모·연락 희망·상담 요청 기록을 서버에서 모두 지워요(배정·설정은 유지). 계속하려면 "비우기"라고 적어 주세요.')!=='비우기')return;try{await SY().adminWipeRecords();toast('기록을 비웠어요');renderRoom()}catch(e){toast('지우지 못했어요')}};
 }

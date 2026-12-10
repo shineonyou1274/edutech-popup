@@ -1083,6 +1083,8 @@ window.Store = (function(){
       expectV:o.expectV??150, expectS:o.expectS??1.5,/* 하루 예상 방문 교원 수 × 1인 평균 뽑기 수 */
       pace:o.pace??true,                           /* 시간대 쏠림 방지: 10~17시에 걸쳐 수량을 나눠 풀기 */
       maxSpins:o.maxSpins??5,
+      expectSurvey:o.expectSurvey??80,             /* 하루 예상 설문 참여 수(스페셜 뽑기 수량 계산용, 임시) */
+      specialOn:o.specialOn??true,                 /* 설문 제출 → 스페셜 뽑기권 1장(1인 1회) */
       specialNoLose:o.specialNoLose??true,         /* 설문 스페셜 뽑기: 꽝 없이(재고가 있으면 반드시 경품) */                      /* 1인당 하루 최대 뽑기(0=제한 없음) */
       assign:o.assign??clone(base.assign),
       extraCompanies:o.extraCompanies??[],
