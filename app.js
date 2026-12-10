@@ -44,9 +44,12 @@ function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clea
 /* ---------- 반짝 + 효과음(선택) ---------- */
 let AC=null;
 const SND={get on(){try{return localStorage.getItem('expo26_sound')!=='0'}catch(e){return true}},set(v){try{localStorage.setItem('expo26_sound',v?'1':'0')}catch(e){}}};
-function beep(seq){if(!SND.on||!window.ExpoTone)return;let t=0;window.ExpoTone(seq.map(([f,d])=>{const x=[f,t,d+.09];t+=d;return x}))}
+const toneSeq=seq=>{let t=0;return seq.map(([f,d])=>{const x=[f,t,d+.09];t+=d;return x})};
+function beep(seq){if(!SND.on||!window.ExpoTone)return;window.ExpoTone(toneSeq(seq))}
 const SFX={stamp:[[880,.07],[1318.5,.14]],coin:[[1568,.07],[2093,.16]],note:[[988,.08],[1174.7,.13]],push:[[660,.06],[880,.09]],rattle:[[300,.07],[340,.07],[300,.07]],drop:[[130,.12],[95,.18]],win:[[523.25,.09],[659.25,.09],[783.99,.09],[1046.5,.12],[1318.5,.34]],lose:[[440,.13],[392,.22]],again:[[659.25,.08],[880,.08],[659.25,.08],[880,.16]],ok:[[783.99,.08],[1046.5,.16]]};
 const sfx=n=>beep(SFX[n]||[]);
+/* 효과음을 미리 만들어 둬서 누르는 순간 바로 나게 */
+{const warm=()=>{try{window.ExpoTone&&window.ExpoTone.warm&&window.ExpoTone.warm(Object.values(SFX).map(toneSeq))}catch(e){}};setTimeout(warm,600);addEventListener('pointerdown',()=>setTimeout(warm,0),{once:true,passive:true})}
 const buzz=p=>{try{if(SND.on&&navigator.vibrate)navigator.vibrate(p)}catch(e){}};
 function sparkle(x,y,n=18){x=x??innerWidth/2;y=y??innerHeight/2;
   for(let i=0;i<n;i++){const s=document.createElement('i');s.className='spark';const a=Math.random()*Math.PI*2,r=60+Math.random()*90;
@@ -433,8 +436,11 @@ async function drawPrize(special){const C=cfg(),SY=window.ExpoSync,day=drawDay()
   const g=C.gifts[+key.slice(1)];return g?g.name:C.consolName}
 $('#spinBtn').onclick=async()=>{
   const sp=hasSpecial();if(busy||!coins()||(spinCap()&&!sp))return;busy=true;$('#spinBtn').disabled=true;$('#vmPush').disabled=true;$('#prize').classList.remove('on');
-  const c=cfg(),pz=S.prizeList(c),pname=await drawPrize(sp);
-  if(pname==null){busy=false;renderGacha();toast('연결이 잠깐 끊겼어요. 스페셜 뽑기는 연결된 뒤에 눌러 주세요');return}
+  const c=cfg(),gch=c.eventStyle!=='roulette';
+  /* 누르는 순간 바로 소리·움직임(서버 응답을 기다리지 않음) */
+  sfx('push');buzz(20);if(gch){$('#vm').classList.add('go');$('#vmMsg').textContent='덜컹, 내려오는 중…'}
+  const pz=S.prizeList(c),pname=await drawPrize(sp);
+  if(pname==null){busy=false;$('#vm').classList.remove('go');renderGacha();toast('연결이 잠깐 끊겼어요. 스페셜 뽑기는 연결된 뒤에 눌러 주세요');return}
   const p={name:pname},idx=Math.max(0,pz.findIndex(x=>x.name===pname));
   const finish=()=>{busy=false;me.spins.push({t:Date.now(),prize:p.name,day:drawDay(),style:c.eventStyle,special:sp||undefined,test:TESTMODE||undefined});if(sp)me.special.used=true;save();S.addLog({type:'spin',uid:me.uid,day:drawDay(),prize:p.name,kind:sp?'special':'normal'});
     $('#prizeP').textContent=p.name;{const ps=$('#prizeS'),ng=p.name==='한 번 더!'||p.name===c.consolName;if(ps)ps.textContent=p.name==='한 번 더!'?'뽑기권이 한 장 더 생겼어요. 한 번 더 눌러 보세요':(ng?(sp?'준비한 경품이 모두 나갔어요. 추첨 응모는 그대로예요':'부스를 더 돌면 또 뽑을 수 있어요'):'운영 부스에서 이 화면을 보여 주세요')}$('#prize').classList.add('on');setTimeout(()=>{try{$('#prize').scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}},80);const r=$('#prize').getBoundingClientRect();{const ng=p.name===c.consolName;if(p.name==='한 번 더!')sfx('again');else if(ng)sfx('lose');else{sfx('win');buzz([60,40,60,40,120]);sparkle(r.left+r.width/2,r.top+20,34)}}renderGacha();renderHome()};
@@ -442,11 +448,10 @@ $('#spinBtn').onclick=async()=>{
   const vm=$('#vm'),cans=$$('#dome .can'),ci=Math.floor(Math.random()*cans.length),can=cans[ci],out=$('#outcap'),cn=CANS[ci];
   out.className='vm-can'+(cn[3]?' lt':'');out.style.setProperty('--c',cn[2]);out.textContent=cn[1];void out.offsetWidth;
   $('#vmPush').disabled=true;$('#vmMsg').textContent='덜컹, 내려오는 중…';$('#prizeK').textContent=sp?'스페셜 뽑기 결과':'뽑기 결과';
-  vm.classList.add('go');sfx('push');buzz(20);
-  setTimeout(()=>{can&&can.classList.add('pick');sfx('rattle')},450);
-  setTimeout(()=>{if(can){can.classList.remove('pick');can.classList.add('gone')}},950);
-  setTimeout(()=>{vm.classList.remove('go');out.classList.add('drop');vm.classList.add('thud');sfx('drop');buzz([40,30,60])},1400);
-  setTimeout(()=>{vm.classList.remove('thud');finish()},2300);
+  setTimeout(()=>{can&&can.classList.add('pick');sfx('rattle')},250);
+  setTimeout(()=>{if(can){can.classList.remove('pick');can.classList.add('gone')}},750);
+  setTimeout(()=>{vm.classList.remove('go');out.classList.add('drop');vm.classList.add('thud');sfx('drop');buzz([40,30,60])},1200);
+  setTimeout(()=>{vm.classList.remove('thud');finish()},2000);
 };
 $('#vmPush').onclick=()=>$('#spinBtn').click();
 {const tc=$('#testCoin');if(tc)tc.onclick=()=>{me.testCoins=(+me.testCoins||0)+1;save();renderGacha();renderHome();toast('테스트 뽑기권 +1')}}

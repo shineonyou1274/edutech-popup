@@ -827,11 +827,26 @@ td.n{font:700 12.5px var(--mono);text-align:right}
 <body>
 <div class="test-badge">TEST · 시안</div>
 <script>/* 효과음: 앱에서 직접 만든 소리(WAV)를 <audio>로 재생. 외부 음원 없음 */
-window.ExpoTone=(function(){var cache={};function wav(seq){var sr=22050,len=0;seq.forEach(function(n){len=Math.max(len,(n[1]+n[2])*sr)});len=Math.ceil(len+sr*.05);var d=new Float32Array(len);
-seq.forEach(function(n){var f=n[0],s=Math.floor(n[1]*sr),L=Math.floor(n[2]*sr);for(var i=0;i<L&&s+i<len;i++){var t=i/sr,env=Math.min(1,i/(sr*.006))*Math.exp(-3.4*i/L),ph=(t*f)%1,tri=4*Math.abs(ph-.5)-1;d[s+i]+=(tri*.75+Math.sin(6.2832*f*t)*.25)*env*.34}});
-var b=new Uint8Array(44+len*2),dv=new DataView(b.buffer);function w(o,s){for(var i=0;i<s.length;i++)b[o+i]=s.charCodeAt(i)}w(0,'RIFF');dv.setUint32(4,36+len*2,true);w(8,'WAVEfmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,sr,true);dv.setUint32(28,sr*2,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);w(36,'data');dv.setUint32(40,len*2,true);
+window.ExpoTone=(function(){var SR=22050,smp={},uri={},buf={},els={},AC=null;
+function samples(seq){var len=0;seq.forEach(function(n){len=Math.max(len,(n[1]+n[2])*SR)});len=Math.ceil(len+SR*.03);var d=new Float32Array(len);
+seq.forEach(function(n){var f=n[0],s=Math.floor(n[1]*SR),L=Math.floor(n[2]*SR);for(var i=0;i<L&&s+i<len;i++){var t=i/SR,env=Math.min(1,i/(SR*.003))*Math.exp(-3.4*i/L),ph=(t*f)%1,tri=4*Math.abs(ph-.5)-1;d[s+i]+=(tri*.75+Math.sin(6.2832*f*t)*.25)*env*.34}});return d}
+function wav(d){var len=d.length,b=new Uint8Array(44+len*2),dv=new DataView(b.buffer);function w(o,s){for(var i=0;i<s.length;i++)b[o+i]=s.charCodeAt(i)}w(0,'RIFF');dv.setUint32(4,36+len*2,true);w(8,'WAVEfmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,SR,true);dv.setUint32(28,SR*2,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);w(36,'data');dv.setUint32(40,len*2,true);
 for(var i=0;i<len;i++)dv.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]))*32767,true);var s='';for(var j=0;j<b.length;j+=8192)s+=String.fromCharCode.apply(null,b.subarray(j,j+8192));return 'data:audio/wav;base64,'+btoa(s)}
-return function(seq){try{if(localStorage.getItem('expo26_sound')==='0')return false;var k=JSON.stringify(seq),u=cache[k]||(cache[k]=wav(seq));var a=new Audio(u);a.volume=1;var p=a.play();if(p&&p.catch)p.catch(function(){});return true}catch(e){return false}}})();</script>
+function get(k,seq){return smp[k]||(smp[k]=samples(seq))}
+/* 빠른 길: Web Audio(미리 만든 버퍼를 누르는 즉시 재생). 첫 터치 때 한 번 열어 둠 */
+function open(){try{if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C({latencyHint:'interactive'});try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}}
+  if(AC.state!=='running'&&AC.resume)AC.resume();var b=AC.createBuffer(1,1,22050),n=AC.createBufferSource();n.buffer=b;n.connect(AC.destination);n.start(0)}catch(e){}}
+['pointerdown','touchend','keydown'].forEach(function(ev){addEventListener(ev,open,{capture:true,passive:true})});
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&AC&&AC.state!=='running'&&AC.resume)AC.resume().catch(function(){})});
+function fast(k,seq){if(!AC||AC.state!=='running')return false;var b=buf[k];if(!b){var d=get(k,seq);b=AC.createBuffer(1,d.length,SR);b.getChannelData(0).set(d);buf[k]=b}
+  var n=AC.createBufferSource();n.buffer=b;n.connect(AC.destination);n.start(0);return true}
+/* 느린 길(예비): <audio>. 미리 만들어 둔 것을 되감아 재생 */
+function el(k,seq){var a=els[k];if(!a){a=new Audio(uri[k]||(uri[k]=wav(get(k,seq))));a.preload='auto';els[k]=a}return a}
+function play(seq){try{if(localStorage.getItem('expo26_sound')==='0')return false;var k=JSON.stringify(seq);if(fast(k,seq))return true;
+  var a=el(k,seq);try{a.currentTime=0}catch(e){}a.volume=1;var p=a.play();if(p&&p.catch)p.catch(function(){});return true}catch(e){return false}}
+play.warm=function(list){try{list.forEach(function(seq){var k=JSON.stringify(seq);get(k,seq);if(AC&&!buf[k]){var d=smp[k],b=AC.createBuffer(1,d.length,SR);b.getChannelData(0).set(d);buf[k]=b}})}catch(e){}};
+play.state=function(){return AC?AC.state:'none'};
+return play})();</script>
 <div id="intro"><div class="ishop"><div class="aw"></div>
 <div class="ibd"><div id="introA"><div class="k">EDUTECH POP-UP STORE</div><div class="nm" id="introNm"></div><div class="ev">12.14(월)~15(화) · 창원컨벤션센터 제3전시장</div><div class="op" id="introOp">OPEN</div></div>
 <div id="introB" class="how" hidden><div class="k">이렇게 즐겨요</div>
@@ -981,14 +996,14 @@ el.addEventListener('click',function(e){if(!rang){rang=true;chime()}if(e.target.
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="data.js?v=12101448"></script>
-<script src="intro.js?v=12101448"></script>
-<script src="sync.js?v=12101448"></script>
-<script src="app.js?v=12101448"></script>
-<script src="admin.js?v=12101448"></script>
-<script src="consult.js?v=12101448"></script>
-<script src="chat.js?v=12101448"></script>
-<script src="pick.js?v=12101448"></script>
+<script src="data.js?v=12101457"></script>
+<script src="intro.js?v=12101457"></script>
+<script src="sync.js?v=12101457"></script>
+<script src="app.js?v=12101457"></script>
+<script src="admin.js?v=12101457"></script>
+<script src="consult.js?v=12101457"></script>
+<script src="chat.js?v=12101457"></script>
+<script src="pick.js?v=12101457"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
 </body>
 </html>
