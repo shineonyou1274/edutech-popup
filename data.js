@@ -1,4 +1,4 @@
-/* 2026 경남 에듀테크 시연 설명회 · 에듀테크 캔디 팝업 (시안 데이터)
+/* 2026 경남 에듀테크 시연 설명회 · 에듀테크 스탬프 팝업 (시안 데이터)
  * 업체·부스 배정은 미확정 가안. 담당자 연락처는 넣지 않음.
  * 웹사이트: booths_draft.json site가 비어 있어 원본 참가업체 엑셀 '웹사이트' 열에서 채움.
  * 운영실(admin.html)에서 바꾼 값은 localStorage(expo26_config)에 저장되어 이 기본값을 덮어씀.
@@ -607,7 +607,7 @@ window.EXPO_BASE = {
   "추가 신청"
  ],
  "config": {
-  "stampsPerSpin": 5,
+  "stampsPerSpin": 7,
   "surveyUrl": "",
   "prizes": [
    {
@@ -626,7 +626,7 @@ window.EXPO_BASE = {
     "color": "#7DB84A"
    },
    {
-    "name": "캔디 한 봉",
+    "name": "스탬프 한 봉",
     "weight": 3,
     "color": "#E57B73"
    },
@@ -1052,12 +1052,12 @@ window.EXPO_SURVEY_DEFAULT = [
  {id:'q4',type:'text',title:'다음 행사에 바라는 점 한 줄',required:false}
 ];
 
-/* 체험 쪽지 예시 문항 (운영실에서 추가·수정·삭제) */
+/* 체험 후기 예시 문항 (운영실에서 추가·수정·삭제) */
 window.EXPO_REVIEW_DEFAULT = [
  {id:'r1',type:'stars',title:'체험해 보니 어땠어요?'},
  {id:'r2',type:'chips',title:'좋았던 점',options:['수업에 바로 쓸래요','쉽고 편해요','학생들이 좋아할 듯','업무가 줄겠어요','AI 기능이 인상적']},
  {id:'r3',type:'chips',title:'더 알고 싶은 점',options:['도입 방법·비용','계정·개인정보','사용 연수','우리 교과 활용 예']},
- {id:'r4',type:'text',title:'한 줄 쪽지 (선택)'}
+ {id:'r4',type:'text',title:'한 줄 후기 (선택)'}
 ];
 /* 업체 연락 희망: 개인정보 제3자 제공 동의 문구 ({업체}는 업체명으로 바뀜, 운영실에서 수정) */
 window.EXPO_CONSENT_DEFAULT = '제공받는 자: {업체}\n이용 목적: 서비스 안내 및 자료 발송\n제공 항목: 이름, 연락처, 학교급\n보유 기간: 목적 달성 시까지(최대 1년)\n동의하지 않으셔도 되며, 동의하지 않으면 업체에 제공되지 않습니다.';
@@ -1069,7 +1069,7 @@ window.Store = (function(){
   const set=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
   const clone=o=>JSON.parse(JSON.stringify(o));
   const GIFT_PAL=['#E8798A','#3FA9A8','#46558F','#7DB84A','#E8B04A','#9AA3C7','#D97C73','#5B8DD6'];
-  function GIFT_DEFAULT(){const ds=window.EXPO_BASE.dates.map(x=>x.iso),q=n=>{const o={};ds.forEach(k=>o[k]=n);return o};return [{name:'대박 선물(미정)',qty:q(3)},{name:'중간 선물(미정)',qty:q(27)},{name:'소소 선물(미정)',qty:q(90)}]}
+  function GIFT_DEFAULT(){const ds=window.EXPO_BASE.dates.map(x=>x.iso),q=n=>{const o={};ds.forEach(k=>o[k]=n);return o};return [{name:'대박 선물(미정)',qty:q(2)},{name:'중간 선물(미정)',qty:q(20)},{name:'소소 선물(미정)',qty:q(68)}]}
   function config(){
     const base=window.EXPO_BASE, o=get(K.cfg,{});
     return {
@@ -1078,22 +1078,23 @@ window.Store = (function(){
       staffPin:o.staffPin??'1214',                 /* 경품 수령 확인 번호(운영실에서 변경) */
       /* 자판기 경품: 수량(날짜별)만 넣으면 남은 재고로 확률이 정해짐. 아래 값은 확정 전 임시 예시 */
       gifts:o.gifts??GIFT_DEFAULT(),
-      consolName:o.consolName??'응원 캔디 · 다음 기회에!',
+      consolName:o.consolName??'다음 기회에 · 응원할게요',
       againPct:o.againPct??5,                      /* 꽝일 때 '한 번 더!'가 나올 확률(%) */
-      expectV:o.expectV??150, expectS:o.expectS??2,/* 하루 예상 방문 교원 수 × 1인 평균 뽑기 수 */
+      expectV:o.expectV??150, expectS:o.expectS??1.5,/* 하루 예상 방문 교원 수 × 1인 평균 뽑기 수 */
       pace:o.pace??true,                           /* 시간대 쏠림 방지: 10~17시에 걸쳐 수량을 나눠 풀기 */
-      maxSpins:o.maxSpins??5,                      /* 1인당 하루 최대 뽑기(0=제한 없음) */
+      maxSpins:o.maxSpins??5,
+      specialNoLose:o.specialNoLose??true,         /* 설문 스페셜 뽑기: 꽝 없이(재고가 있으면 반드시 경품) */                      /* 1인당 하루 최대 뽑기(0=제한 없음) */
       assign:o.assign??clone(base.assign),
       extraCompanies:o.extraCompanies??[],
       surveyMode:o.surveyMode??'external',         /* 'external'(기본) | 'inapp'(예비) */
       surveyQs:o.surveyQs??clone(window.EXPO_SURVEY_DEFAULT),
       introDocs:o.introDocs??{},                   /* 업체 id → 소개자료 URL (운영실에서 입력) */
-      reviewOn:o.reviewOn??true,                   /* 체험 쪽지(후기) 기능 켜기/끄기 */
+      reviewOn:o.reviewOn??true,                   /* 체험 후기(후기) 기능 켜기/끄기 */
       reviewQs:o.reviewQs??clone(window.EXPO_REVIEW_DEFAULT),
-      reviewBonus:o.reviewBonus??true,             /* 쪽지 남기면 보너스 캔디 1 */
+      reviewBonus:o.reviewBonus??true,             /* 후기 남기면 보너스 스탬프 1 */
       eventStyle:o.eventStyle??'gacha',            /* 'gacha' | 'roulette' */
       leadOn:o.leadOn??true,
-      consultWeight:o.consultWeight??2,            /* 상담 코너 반짝이 캔디 = 캔디 N개 몫 */                       /* 업체 자료·연락 받기 */
+      consultWeight:o.consultWeight??2,            /* 상담 코너 상담 스탬프 = 스탬프 N개 몫 */                       /* 업체 자료·연락 받기 */
       consentText:o.consentText??window.EXPO_CONSENT_DEFAULT,
       /* 상담 코너 운영: 반고정 순환형(시간 블록별 업체) + 예약·현장 매칭형 */
       consultBlocks:o.consultBlocks??['10:00','12:00','14:00','16:00','17:00'],   /* 블록 경계 시각 */

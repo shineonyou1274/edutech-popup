@@ -1,4 +1,4 @@
-/* 에듀테크 캔디 팝업 · 참가 교사용 화면 (시안, localStorage) */
+/* 에듀테크 스탬프 팝업 · 참가 교사용 화면 (시안, localStorage) */
 (function(){
 const B=window.EXPO_BASE, S=window.Store;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -72,10 +72,12 @@ function crossNote(b){
   return '';
 }
 const again=()=>me.spins.filter(s=>s.prize==='한 번 더!').length;
-const spinsToday=()=>me.spins.filter(s=>s.day===day).length;
+const spinsToday=()=>me.spins.filter(s=>s.day===day&&!s.special).length;
 const spinCap=()=>{const m=+cfg().maxSpins||0;return m>0&&spinsToday()>=m};
-const coins=()=>Math.max(0,Math.floor(candies()/cfg().stampsPerSpin)+again()+(+me.testCoins||0)-me.spins.length);
-const evName=()=>cfg().eventStyle==='roulette'?'룰렛':'자판기';
+const hasSpecial=()=>!!(me.special&&!me.special.used);
+const coins=()=>Math.max(0,Math.floor(candies()/cfg().stampsPerSpin)+again()+(+me.testCoins||0)+(me.special?1:0)-me.spins.length);
+function grantSpecial(){if(me.special)return;me.special={t:Date.now(),used:false};save();setTimeout(()=>{try{renderGacha();renderHome()}catch(e){}},0);setTimeout(()=>{toast('스페셜 뽑기권 1장이 생겼어요!');sfx('coin')},300)}
+const evName=()=>cfg().eventStyle==='roulette'?'룰렛':'경품 뽑기';
 const CANS=[['수업 반짝','민트','#3FA9A8'],['채점 해방','레몬','#F0C24B',1],['칼퇴 요정','콜라','#46558F'],['뚝딱 제작','딸기','#E8798A'],['삐빅 로봇','소다','#6FB6E0'],['마음 포근','복숭아','#F2A488'],['술술 독서','청포도','#8CC063'],['수학 든든','밀크','#F3E7CF',1],['함께 톡톡','사과','#D9605A']];
 
 /* ---------- 날짜 ---------- */
@@ -87,7 +89,7 @@ function renderDays(){
 /* ---------- 홈 ---------- */
 function renderHome(){
   const c=cfg(),n=c.stampsPerSpin,tot=candies(),into=tot%n,d=dObj();
-  $('#dayLbl').textContent=`${d.label} ${d.dowKo} · 오늘 모은 캔디`;
+  $('#dayLbl').textContent=`${d.label} ${d.dowKo} · 오늘 모은 스탬프`;
   $('#dayCnt').innerHTML=`${dayStamps()}<small> 개</small>`;
   const mine=Object.entries(me.stamps).sort((a,b)=>a[1].t-b[1].t);
   const glass=mine.map(([k,v],ix)=>{const co=S.company(v.cid);return isCons(k)?Array.from({length:+cfg().consultWeight||1},()=>`<i class="star" style="--c:${ZC.consult}"></i>`).join(''):`<i style="--c:${PAL[ix%4]}"></i>`}).join('')+
@@ -95,15 +97,15 @@ function renderHome(){
   $('#jarGlass').innerHTML=glass;
   $('#coinRow').innerHTML=Array.from({length:n},(_,i)=>i<into?`<span class="coin f">♥</span>`:`<span class="coin">${i+1}</span>`).join('');
   const left=n-into, ck=coins();
-  $('#coinHint').textContent=ck?`${evName()} 코인 ${ck}개! ${cfg().eventStyle==='roulette'?'돌리러':'뽑으러'} 가요`:(left===1?'한 칸만 더! 곧 코인이 나와요':`${left}개 더 모으면 코인 1개!`);
+  $('#coinHint').textContent=ck?`뽑기권 ${ck}장! ${cfg().eventStyle==='roulette'?'돌리러':'뽑으러'} 가요`:(left===1?'한 칸만 더! 곧 뽑기권이 생겨요':`${left}개 더 모으면 뽑기권 1장!`);
   $('#jarHint').textContent=tot?`전체 ${tot}개`:'';
-  $('#pills').innerHTML=[`<span class="pill c">${evName()} 코인 ${ck}개</span>`,
-    c.reviewOn?`<span class="pill">체험 쪽지 ${Object.keys(me.reviews).length}장</span>`:'',
+  $('#pills').innerHTML=[`<span class="pill c">뽑기권 ${ck}장</span>`,
+    c.reviewOn?`<span class="pill">체험 후기 ${Object.keys(me.reviews).length}장</span>`:'',
     me.raffleNo?`<span class="pill t">추첨 응모 완료</span>`:''].join('');
-  $('#surveyStripSub').textContent=me.raffleNo?'응모 완료!':'나가기 전에 꼭!';
+  $('#surveyStripSub').textContent=me.raffleNo?'응모 완료!':(me.surveyDone?'추첨 응모가 남았어요':'뽑기권 1장 + 추첨 응모');
   $('#surveyStripOk').textContent=me.raffleNo?'DONE':'GO';
   $('#quizCtaSub').textContent=me.course&&me.course.flavor!=='pick'?`내 맛: ${me.course.flavor}`:'질문 5개 추천 코스';
-  {const tc=$('#tlCandy');if(tc)tc.textContent=ck?`코인 ${ck}개! 뽑으러 가요`:`캔디 ${tot}개 · 코인까지 ${left}개`;const tv=$('#tlVend');if(tv)tv.classList.toggle('ready',ck>0&&!spinCap());
+  {const tc=$('#tlCandy');if(tc)tc.textContent=ck?`뽑기권 ${ck}장! 뽑으러 가요`:`스탬프 ${tot}개 · ${left}개 더 모으면 1번`;const tv=$('#tlVend');if(tv)tv.classList.toggle('ready',ck>0&&!spinCap());
    const ob=S.booths(day).filter(b=>b.c),vd=ob.filter(b=>me.stamps[key(day,b.code)]).length,tm=$('#tlMapS');if(tm)tm.textContent=vd?`${vd}곳 방문 · ${ob.length-vd}곳 남았어요`:'28곳 + 상담 6곳 한눈에';
    const tg=$('#openTag');if(tg){const d0=B.dates[0].iso,d1=B.dates[B.dates.length-1].iso;tg.textContent=today<d0?('D-'+Math.round((Date.parse(d0)-Date.parse(today))/864e5)):(today>d1?'THANK YOU':'OPEN')}const cn=$('#courseNone');if(cn)cn.classList.toggle('hide',!!(me.course&&me.course.day===day))}
   // 코스
@@ -117,7 +119,7 @@ function renderHome(){
     $('#courseMap').onclick=()=>{filter='course';go('map')};}
   // 상담 코너
   const cons=S.booths(day).filter(b=>b.type==='consult');
-  $('#homeCons').innerHTML=cons.map(b=>b.c?`<button class="cbx" data-open="${b.code}"><div class="c">${b.code} · 반짝이 캔디</div><div class="n">${esc(b.c.service)}</div><div class="v">${esc(b.c.company)}</div>${crossNote(b)?`<div class="v" style="color:var(--coral2);font-weight:800;white-space:normal">${esc(crossNote(b))}</div>`:''}</button>`
+  $('#homeCons').innerHTML=cons.map(b=>b.c?`<button class="cbx" data-open="${b.code}"><div class="c">${b.code} · 상담 스탬프</div><div class="n">${esc(b.c.service)}</div><div class="v">${esc(b.c.company)}</div>${crossNote(b)?`<div class="v" style="color:var(--coral2);font-weight:800;white-space:normal">${esc(crossNote(b))}</div>`:''}</button>`
     :`<button class="cbx soon" data-soon="1"><div class="c">${b.code}</div><div class="n">곧 공개</div><div class="v">상담 업체 준비 중</div></button>`).join('');
   $$('#homeCons [data-open]').forEach(x=>x.onclick=()=>openBooth(x.dataset.open));
   $$('#homeCons [data-soon]').forEach(x=>x.onclick=()=>toast('상담 코너 업체는 곧 공개돼요'));
@@ -125,7 +127,7 @@ function renderHome(){
   const today_=Object.entries(me.stamps).filter(([k])=>k.startsWith(day)).sort((a,b)=>b[1].t-a[1].t);
   $('#shelf').innerHTML=today_.length?today_.map(([k,v],i)=>{const co=S.company(v.cid)||{};const code=k.split('|')[1];
     return `<button class="stk" style="--r:${[-3,2,-1,3][i%4]}deg" data-open="${code}"><span class="candy ${code[0]==='B'?'shine':''}" style="--c:${code[0]==='B'?ZC.consult:tagColor(co.tag)}"><b><i>${code}</i></b></span><div class="n">${esc(co.service)}</div><div class="v">${esc(co.company)}</div></button>`}).join('')
-    :`<div class="empty">부스에 들러 첫 캔디 스티커를 받아 보세요</div>`;
+    :`<div class="empty">부스에 들러 첫 체험 스탬프를 받아 보세요</div>`;
   $$('#shelf [data-open]').forEach(x=>x.onclick=()=>openBooth(x.dataset.open));
 }
 $('#quizCta').onclick=()=>openQuiz();
@@ -211,7 +213,7 @@ function renderGrid(){
   const usedTags=B.tags.filter(t=>bs.some(b=>b.c&&b.c.tag===t));
   const open_=bs.filter(b=>b.c),doneN=open_.filter(b=>me.stamps[key(day,b.code)]).length,leftN=open_.length-doneN;
   const isl=As.filter(i=>colOf(i.x)===3).map(i=>rowOf(i.y)),r1=Math.min(...isl);
-  G.innerHTML=`<div class="gmap"><div class="ghead"><b>제3전시장 지도</b><span>카드를 누르면 소개</span></div><div class="gearn">부스 QR 찍으면 캔디 1개 · 캔디 ${cfg().stampsPerSpin}개 = ${evName()} 코인 1개</div>
+  G.innerHTML=`<div class="gmap"><div class="ghead"><b>제3전시장 지도</b><span>카드를 누르면 소개</span></div><div class="gearn">부스 QR 찍으면 스탬프 1개 · 스탬프 ${cfg().stampsPerSpin}개 = 뽑기권 1장</div>
    <div class="gB">${Bs.map(it=>cell(it,'')).join('')}</div>
    <div class="gA" style="--gh:${gh}px"><i class="road" style="grid-column:2;grid-row:1/span ${rows+1}"></i><i class="road" style="grid-column:5;grid-row:1/span ${rows+1}"></i>
    ${r1>3?`<span class="gnote c" style="grid-column:3/5;grid-row:1/${r1}">↑ 상담 코너<br>1:1로 편하게</span>`:''}
@@ -235,7 +237,7 @@ function renderList(){
     const g=cons?'상담 코너':tagGroup(b.c.tag)[0],gc=cons?'#E0685F':tagGroup(b.c.tag)[2],head=g!==lastG?`<div class="lgh"><i style="background:${gc}"></i>${g}</div>`:'';lastG=g;
     return head+`<button class="shop ${cons?'cons':''}" data-open="${b.code}"><div class="awning ${cons?'coral':''} sm"></div><div class="bd"><span class="code">${b.code}</span><div style="min-width:0">
     <div class="sv">${esc(b.c.service)}</div><div class="co">${esc(b.c.company)}</div><div class="one">${esc(i.intro)}</div>
-    <div class="tags">${cons?'<span class="tag c">오늘도 여기 있어요 · 반짝이 캔디</span>':''}${crossNote(b)?`<span class="tag c">${esc(crossNote(b))}</span>`:''}<span class="tag t">${esc(b.c.tag)}</span>${i.target?`<span class="tag">${esc(i.target)}</span>`:''}${st?'<span class="tag st">캔디 받음</span>':''}</div></div></div></button>`}).join('')||`<div class="empty" style="margin:0">곧 부스이 채워져요</div>`;
+    <div class="tags">${cons?'<span class="tag c">오늘도 여기 있어요 · 상담 스탬프</span>':''}${crossNote(b)?`<span class="tag c">${esc(crossNote(b))}</span>`:''}<span class="tag t">${esc(b.c.tag)}</span>${i.target?`<span class="tag">${esc(i.target)}</span>`:''}${st?'<span class="tag st">스탬프 받음</span>':''}</div></div></div></button>`}).join('')||`<div class="empty" style="margin:0">곧 부스이 채워져요</div>`;
   $$('#listView [data-open]').forEach(x=>x.onclick=()=>openBooth(x.dataset.open));
 }
 function renderMap(){renderFilters();renderGrid();renderPlan();renderList()}
@@ -281,8 +283,8 @@ function openBooth(code){
     <div class="links">${sites.map((u,n)=>`<a class="btn o sm" href="${esc(u)}" target="_blank" rel="noopener">웹사이트${sites.length>1?' '+(n+1):''} ↗</a>`).join('')}${docs?`<a class="btn o sm" href="${esc(docs)}" target="_blank" rel="noopener">소개 자료 ↗</a>`:''}</div>
   </div>
   <div class="box">
-    <h4>${cons?`반짝이 캔디 <span class="small" style="margin:0">캔디 ${+C.consultWeight||1}개 몫</span>`:'캔디 스티커'}</h4>
-    ${st?`<div class="gotcandy"><span class="candy big ${cons?'shine':''}" style="--c:${cons?ZC.consult:tagColor(c.tag)}"><b><i>${code}</i></b></span><div><div class="t">${cons?'반짝이 캔디 받았어요!':'받았어요!'}</div><div class="small" style="margin:0">${new Date(st.t).toTimeString().slice(0,5)} · 캔디 병에 쏙</div></div></div>`
+    <h4>${cons?`상담 스탬프 <span class="small" style="margin:0">스탬프 ${+C.consultWeight||1}개 몫</span>`:'체험 스탬프'}</h4>
+    ${st?`<div class="gotcandy"><span class="candy big ${cons?'shine':''}" style="--c:${cons?ZC.consult:tagColor(c.tag)}"><b><i>${code}</i></b></span><div><div class="t">${cons?'상담 스탬프 받았어요!':'받았어요!'}</div><div class="small" style="margin:0">${new Date(st.t).toTimeString().slice(0,5)} · 스탬프판에 쾅</div></div></div>`
     :`<div class="qr"><input id="qrIn" placeholder="QR 아래 코드 4자리" autocomplete="off" maxlength="4"><button id="qrOk">확인</button></div>
       <div class="row2"><button class="btn o" id="scanBtn">QR 찍는 법</button>${TESTMODE?'<button class="btn c" id="stampBtn">테스트: 바로 받기</button>':''}</div>
       <div class="small">${earnText()}</div>`}
@@ -312,7 +314,7 @@ function giveCandy(b,e){
   S.addLog({type:'visit',uid:me.uid,day,code:b.code,cid:b.c.id});
   const r=e&&e.target.getBoundingClientRect();sparkle(r?r.left+r.width/2:null,r?r.top:null,22);
   const tot=candies(),n=cfg().stampsPerSpin;stampFx(b.code);buzz(35);sfx('stamp');if(tot%n===0)setTimeout(()=>sfx('coin'),380);
-  toast(tot%n===0?`캔디 ${tot}개! ${evName()} 코인이 나왔어요`:'캔디 스티커 쏙!');
+  toast(tot%n===0?`스탬프 ${tot}개! 뽑기권이 생겼어요`:'체험 스탬프 쾅!');
   openBooth(b.code);renderAll(true);
   const demoN=Object.keys(me.stamps).filter(x=>x.startsWith(day)&&!isCons(x)).length;
   if(!me.nudged&&demoN>=3&&S.booths(day).some(x=>x.type==='consult'&&x.c)){me.nudged=true;save();setTimeout(nudge,1600)}
@@ -321,27 +323,27 @@ function giveCandy(b,e){
 function nudge(){
   const cs=S.booths(day).filter(x=>x.type==='consult'&&x.c&&!me.stamps[key(day,x.code)]);if(!cs.length)return;
   const el=document.createElement('div');el.className='nudge';
-  el.innerHTML=`<b>근처 상담 코너 들러볼까요?</b><span>${cs.slice(0,2).map(x=>x.code+' '+esc(x.c.company)).join(' · ')} · 반짝이 캔디는 ${+cfg().consultWeight||1}개 몫!</span><div class="arow"><button class="go">가 볼래요</button><button class="no">닫기</button></div>`;
+  el.innerHTML=`<b>근처 상담 코너 들러볼까요?</b><span>${cs.slice(0,2).map(x=>x.code+' '+esc(x.c.company)).join(' · ')} · 상담 스탬프는 ${+cfg().consultWeight||1}개 몫!</span><div class="arow"><button class="go">가 볼래요</button><button class="no">닫기</button></div>`;
   document.body.appendChild(el);el.querySelector('.no').onclick=()=>el.remove();el.querySelector('.go').onclick=()=>{el.remove();closeSheet();filter='consult';go('map')};
 }
 function closeSheetNow(){$('#sheet').classList.remove('on');if(!$('#hello').classList.contains('on'))$('#ov').classList.remove('on')}
 function closeSheet(){if(!$('#sheet').classList.contains('on'))return;if(!navPop('sheet'))closeSheetNow()}
 $('#ov').onclick=()=>{if(!$('#hello').classList.contains('on'))closeSheet()};
 
-/* ---------- 체험 쪽지 (후기) ---------- */
+/* ---------- 체험 후기 (후기) ---------- */
 let draft={};
 function noteHtml(k){
   const rv=me.reviews[k], Q=cfg().reviewQs, C=cfg();
   draft=JSON.parse(JSON.stringify(rv?rv.a:{}));
-  return `<div class="receipt"><div class="rh">체험 쪽지 · ${k.split('|')[1]}${rv?' · 붙임 완료':''}</div>
-  <div style="font:400 17px var(--pop);text-align:center;color:var(--navy)">${rv?'남겨 주신 쪽지, 고마워요!':'10초 쪽지 남기기'}</div>
-  ${!rv&&C.reviewBonus?`<div class="small" style="text-align:center;margin-top:2px">쪽지를 붙이면 보너스 캔디 +1</div>`:''}
+  return `<div class="receipt"><div class="rh">체험 후기 · ${k.split('|')[1]}${rv?' · 남김 완료':''}</div>
+  <div style="font:400 17px var(--pop);text-align:center;color:var(--navy)">${rv?'남겨 주신 후기, 고마워요!':'10초 후기 남기기'}</div>
+  ${!rv&&C.reviewBonus?`<div class="small" style="text-align:center;margin-top:2px">후기를 남기면 보너스 스탬프 +1</div>`:''}
   ${Q.map(q=>`<div class="rq">${esc(q.title)}</div>`+(
     q.type==='stars'?`<div class="stars" data-q="${q.id}">${[1,2,3,4,5].map(n=>`<button data-v="${n}" class="${n<=(draft[q.id]||0)?'on':''}">★</button>`).join('')}</div>`:
     q.type==='chips'?`<div class="chips" data-q="${q.id}">${q.options.map(o=>`<button class="chip ${(draft[q.id]||[]).includes(o)?'on':''}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`:
     q.type==='choice'?`<div class="chips" data-q="${q.id}" data-one="1">${q.options.map(o=>`<button class="chip ${draft[q.id]===o?'on':''}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`:
     `<input class="inp" data-q="${q.id}" maxlength="60" placeholder="좋았던 점이나 궁금한 점 한 줄" value="${esc(draft[q.id]||'')}">`)).join('')}
-  <button class="btn n" id="noteBtn" style="margin-top:12px">${rv?'쪽지 고치기':'쪽지 붙이기'}</button></div>`;
+  <button class="btn n" id="noteBtn" style="margin-top:12px">${rv?'후기 고치기':'후기 남기기'}</button></div>`;
 }
 function bindNote(k,c){
   $$('#noteBox .stars').forEach(g=>g.querySelectorAll('button').forEach(x=>x.onclick=()=>{draft[g.dataset.q]=+x.dataset.v;g.querySelectorAll('button').forEach(y=>y.classList.toggle('on',+y.dataset.v<=+x.dataset.v))}));
@@ -355,7 +357,7 @@ function bindNote(k,c){
     me.reviews[k]={a:draft,cid:c.id,t:Date.now()};save();
     S.addLog({type:first?'review':'review-edit',uid:me.uid,day,code:k.split('|')[1],cid:c.id,a:draft});sfx('note');buzz(25);
     const r=e.target.getBoundingClientRect();sparkle(r.left+r.width/2,r.top,16);beep([[660,.1],[990,.16]]);
-    toast(first&&cfg().reviewBonus?'쪽지 고마워요! 보너스 캔디 +1':'쪽지 고마워요!');openBooth(k.split('|')[1]);renderAll(true)};
+    toast(first&&cfg().reviewBonus?'후기 고마워요! 보너스 스탬프 +1':'후기 고마워요!');openBooth(k.split('|')[1]);renderAll(true)};
 }
 
 /* ---------- 업체 자료·연락 받기 (선택, 업체 제공용 · 추첨 연락처와 분리) ---------- */
@@ -388,17 +390,17 @@ function bindLead(c,lead){
 /* ---------- 가챠 / 룰렛 ---------- */
 let busy=false, rot=0;
 function renderGacha(){
-  const c=cfg(),pz=S.prizeList(c),cap=spinCap(),ck=cap?0:coins(),rl=c.eventStyle==='roulette';
+  const c=cfg(),pz=S.prizeList(c),cap=spinCap()&&!hasSpecial(),ck=cap?0:(spinCap()?1:coins()),rl=c.eventStyle==='roulette';
   {const tb=$('#testBar');if(tb)tb.classList.toggle('hide',!TESTMODE)}
   $('#navGacha').firstChild.textContent=evName();
-  $('#coinK').textContent=rl?'ROULETTE COIN':'VENDING COIN';
-  $('#coinV').textContent=ck+'개';
-  $('#coinR').textContent=`캔디 ${c.stampsPerSpin}개 = 코인 1개 · 지금 캔디 ${candies()}개`;
+  $('#coinK').textContent='내 뽑기권';
+  $('#coinV').textContent=ck+'장';
+  $('#coinR').textContent=`스탬프 ${c.stampsPerSpin}개 = 뽑기권 1장 · 지금 스탬프 ${candies()}개`;
   $('#gachaBox').classList.toggle('hide',rl);$('#rouletteBox').classList.toggle('hide',!rl);$('#spinWrap').classList.toggle('hide',!rl);
   const left=c.stampsPerSpin-candies()%c.stampsPerSpin;
-  const need=left===1?'캔디 1개만 더 모으면 코인이 나와요':`캔디 ${left}개 더 모으면 코인 1개`;
+  const need=left===1?'스탬프 1개만 더 모으면 뽑기권이 생겨요':`스탬프 ${left}개 더 모으면 뽑기권 1장`;
   if(!rl){if(!busy)$('#dome').innerHTML=CANS.map((x,i)=>`<div class="vc"><div class="can ${x[3]?'lt':''}" data-i="${i}" style="--c:${x[2]}"><span><small>${x[0]}</small><b>${x[1]}</b></span></div></div>`).join('');
-    $('#vmCoin').textContent=ck;$('#vmPush').disabled=!ck||busy;$('#vmPushSub').textContent=cap?'오늘은 여기까지':(ck?'코인 1개로 캔 뽑기':'코인이 필요해요');
+    $('#vmCoin').textContent=ck;$('#vmPush').disabled=!ck||busy;$('#vmPushSub').textContent=cap?'오늘은 여기까지':(hasSpecial()?'스페셜 뽑기권으로 뽑기':(ck?'뽑기권 1장으로 뽑기':'뽑기권이 필요해요'));
     $('#vmMsg').textContent=cap?`하루 ${c.maxSpins}번까지 뽑을 수 있어요. 내일 또 만나요`:(ck?'PUSH를 누르면 캔이 떨어져요':need)}
   else{const seg=360/pz.length;$('#wheel').style.background=`conic-gradient(${pz.map((p,i)=>`${p.color} ${i*seg}deg ${(i+1)*seg}deg`).join(',')})`;
     $('#wheel').innerHTML=pz.map((p,i)=>`<div class="wl" style="transform:rotate(${i*seg+seg/2-90}deg)">${esc(p.name)}</div>`).join('')}
@@ -406,7 +408,7 @@ function renderGacha(){
   $('#spinBtn').textContent=ck?'룰렛 돌리기':need;
   /* 경품 수령: 운영진이 확인 번호를 눌러 '받음' 처리(같은 화면 두 번 못 쓰게) */
   const noGift=s=>s.prize==='한 번 더!'||s.prize===cfg().consolName||/다음 기회/.test(s.prize);
-  const h=me.spins.slice().reverse().map(s=>`<div class="hi"><span>${new Date(s.t).toTimeString().slice(0,5)} · ${s.style==='roulette'?'룰렛':'자판기'}</span><b>${esc(s.prize)}</b>${noGift(s)?'':(s.given?`<em class="gv ok">받음 ${new Date(s.given).toTimeString().slice(0,5)}</em>`:`<button class="gv" data-give="${s.t}">운영진 확인</button>`)}</div>`).join('');
+  const h=me.spins.slice().reverse().map(s=>`<div class="hi"><span>${new Date(s.t).toTimeString().slice(0,5)} · ${s.style==='roulette'?'룰렛':'경품 뽑기'}</span><b>${esc(s.prize)}</b>${noGift(s)?'':(s.given?`<em class="gv ok">받음 ${new Date(s.given).toTimeString().slice(0,5)}</em>`:`<button class="gv" data-give="${s.t}">운영진 확인</button>`)}</div>`).join('');
   $('#hist').innerHTML=h;$('#myHist').innerHTML=h||`<div class="hi"><span>아직 뽑은 기록이 없어요</span></div>`;
   $$('[data-give]').forEach(b=>b.onclick=()=>{const pin=prompt('운영진 확인 번호를 입력해 주세요 (운영진이 눌러요)');if(pin==null)return;
     if(String(pin).trim()!==String(cfg().staffPin)){toast('확인 번호가 달라요');return}
@@ -420,15 +422,20 @@ function giftAvail(C,d){const frac=C.pace&&day===today?Math.max(.15,Math.min(1,(
 function chooseKey(C,d){const av=giftAvail(C,d),left=C.gifts.slice(0,8).reduce((n,g,i)=>n+Math.max(0,(+(g.qty&&g.qty[day])||0)-(+d['g'+i]||0)),0);
   const spun=C.gifts.slice(0,8).reduce((n,g,i)=>n+(+d['g'+i]||0),0)+(+d.c||0),N=(+C.expectV||0)*(+C.expectS||0),remain=Math.max(N-spun,left,1);
   let r=Math.random()*remain;for(let i=0;i<av.length;i++){r-=av[i];if(r<0)return 'g'+i}return 'c'}
-async function drawPrize(){const C=cfg(),SY=window.ExpoSync;let key='c';
-  if(SY&&SY.ok&&SY.stock){try{key=await Promise.race([SY.stock.draw(day,d=>chooseKey(C,d)),new Promise((_,rej)=>setTimeout(()=>rej(new Error('slow')),3500))])}catch(e){key='c';try{SY.stock.bump(day,'c')}catch(_){}}}
-  if(key==='c')return Math.random()*100<(+C.againPct||0)?'한 번 더!':C.consolName;
+function chooseSpecial(C,d){let av=giftAvail(C,d);if(!av.some(Boolean))av=C.gifts.slice(0,8).map((g,i)=>Math.max(0,(+(g.qty&&g.qty[day])||0)-(+d['g'+i]||0)));
+  const tot=av.reduce((x,y)=>x+y,0);if(!tot)return 'c';let r=Math.random()*tot;for(let i=0;i<av.length;i++){r-=av[i];if(r<0)return 'g'+i}return 'c'}
+async function drawPrize(special){const C=cfg(),SY=window.ExpoSync;let key='c';const pick=special&&C.specialNoLose?chooseSpecial:chooseKey;
+  if(SY&&SY.ok&&SY.stock){try{key=await Promise.race([SY.stock.draw(day,d=>pick(C,d)),new Promise((_,rej)=>setTimeout(()=>rej(new Error('slow')),3500))])}catch(e){if(special)return null;key='c';try{SY.stock.bump(day,'c')}catch(_){}}}
+  else if(special)return null;
+  if(key==='c')return (!special&&Math.random()*100<(+C.againPct||0))?'한 번 더!':C.consolName;
   const g=C.gifts[+key.slice(1)];return g?g.name:C.consolName}
 $('#spinBtn').onclick=async()=>{
-  if(busy||!coins()||spinCap())return;busy=true;$('#spinBtn').disabled=true;$('#vmPush').disabled=true;$('#prize').classList.remove('on');
-  const c=cfg(),pz=S.prizeList(c),pname=await drawPrize(),p={name:pname},idx=Math.max(0,pz.findIndex(x=>x.name===pname));
-  const finish=()=>{busy=false;me.spins.push({t:Date.now(),prize:p.name,day,style:c.eventStyle,test:TESTMODE||undefined});save();S.addLog({type:'spin',uid:me.uid,day,prize:p.name});
-    $('#prizeP').textContent=p.name;{const ps=$('#prizeS'),ng=p.name==='한 번 더!'||p.name===c.consolName;if(ps)ps.textContent=p.name==='한 번 더!'?'코인이 하나 더 생겼어요. 한 번 더 눌러 보세요':(ng?'부스를 더 돌면 또 뽑을 수 있어요':'운영 부스에서 이 화면을 보여 주세요')}$('#prize').classList.add('on');setTimeout(()=>{try{$('#prize').scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}},80);const r=$('#prize').getBoundingClientRect();{const ng=p.name===c.consolName;if(p.name==='한 번 더!')sfx('again');else if(ng)sfx('lose');else{sfx('win');buzz([60,40,60,40,120]);sparkle(r.left+r.width/2,r.top+20,34)}}renderGacha();renderHome()};
+  const sp=hasSpecial();if(busy||!coins()||(spinCap()&&!sp))return;busy=true;$('#spinBtn').disabled=true;$('#vmPush').disabled=true;$('#prize').classList.remove('on');
+  const c=cfg(),pz=S.prizeList(c),pname=await drawPrize(sp);
+  if(pname==null){busy=false;renderGacha();toast('연결이 잠깐 끊겼어요. 스페셜 뽑기는 연결된 뒤에 눌러 주세요');return}
+  const p={name:pname},idx=Math.max(0,pz.findIndex(x=>x.name===pname));
+  const finish=()=>{busy=false;me.spins.push({t:Date.now(),prize:p.name,day,style:c.eventStyle,special:sp||undefined,test:TESTMODE||undefined});if(sp)me.special.used=true;save();S.addLog({type:'spin',uid:me.uid,day,prize:p.name});
+    $('#prizeP').textContent=p.name;{const ps=$('#prizeS'),ng=p.name==='한 번 더!'||p.name===c.consolName;if(ps)ps.textContent=p.name==='한 번 더!'?'뽑기권이 한 장 더 생겼어요. 한 번 더 눌러 보세요':(ng?'부스를 더 돌면 또 뽑을 수 있어요':'운영 부스에서 이 화면을 보여 주세요')}$('#prize').classList.add('on');setTimeout(()=>{try{$('#prize').scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}},80);const r=$('#prize').getBoundingClientRect();{const ng=p.name===c.consolName;if(p.name==='한 번 더!')sfx('again');else if(ng)sfx('lose');else{sfx('win');buzz([60,40,60,40,120]);sparkle(r.left+r.width/2,r.top+20,34)}}renderGacha();renderHome()};
   if(c.eventStyle==='roulette'){$('#prizeK').textContent='룰렛 선물';const seg=360/pz.length;rot=rot-rot%360+360*6+(360-(idx*seg+seg/2));$('#wheel').style.transform=`rotate(${rot}deg)`;setTimeout(finish,4300);return}
   const vm=$('#vm'),cans=$$('#dome .can'),ci=Math.floor(Math.random()*cans.length),can=cans[ci],out=$('#outcap'),cn=CANS[ci];
   out.className='vm-can'+(cn[3]?' lt':'');out.style.setProperty('--c',cn[2]);out.textContent=cn[1];void out.offsetWidth;
@@ -440,16 +447,19 @@ $('#spinBtn').onclick=async()=>{
   setTimeout(()=>{vm.classList.remove('thud');finish()},2300);
 };
 $('#vmPush').onclick=()=>$('#spinBtn').click();
-{const tc=$('#testCoin');if(tc)tc.onclick=()=>{me.testCoins=(+me.testCoins||0)+1;save();renderGacha();renderHome();toast('테스트 코인 +1')}}
+{const tc=$('#testCoin');if(tc)tc.onclick=()=>{me.testCoins=(+me.testCoins||0)+1;save();renderGacha();renderHome();toast('테스트 뽑기권 +1')}}
 
-/* ---------- 스페셜 캔: 설문 → 추첨 응모 ---------- */
+/* ---------- 설문 혜택: 스페셜 뽑기권 1장(즉시) + 추첨 응모 ---------- */
 let sAns={};
 function renderSpecial(){
   const c0=cfg(),c=Object.assign({},c0,{surveyMode:(c0.surveyMode==='external'&&!c0.surveyUrl)?'inapp':c0.surveyMode}),el=$('#specialIn');
-  if(me.raffleNo){el.innerHTML=`<div class="t" style="text-align:center">스페셜 캔 오픈!</div><div class="spcap"></div><div style="text-align:center"><div class="lbl">추첨 응모 번호</div><div style="font:400 34px var(--pop);color:var(--coral2)">${esc(me.raffleNo)}</div><div class="small">응모 완료. 당첨되면 현장에서 알려 드려요.</div></div>`;return}
+  const spLine=me.special?(me.special.used?'<div class="small" style="margin:6px 0 0">스페셜 뽑기는 이미 썼어요.</div>':'<button class="btn c" id="spGo" style="margin:8px 0 0">스페셜 뽑기권 쓰러 가기 ↑</button>'):'';
+  if(me.raffleNo){el.innerHTML=`<div class="t" style="text-align:center">설문 고마워요!</div><div style="text-align:center;margin-top:8px"><div class="lbl">추첨 응모 번호</div><div style="font:400 34px var(--pop);color:var(--coral2)">${esc(me.raffleNo)}</div><div class="small">응모 완료. 당첨되면 현장에서 알려 드려요.</div></div>${spLine}`;
+    {const g=$('#spGo');if(g)g.onclick=()=>$('#vm').scrollIntoView({behavior:'smooth',block:'center'})}return}
+
   const step=me.surveyDone?2:1;
-  let h=`<div class="t">스페셜 캔</div><div class="small" style="margin-top:2px">설문에 참여하면 경품 추첨에 응모돼요. 나가기 전에 1분!</div>
-  <div class="steps"><span class="${step>=1?'on':''}">① 설문</span><span class="${step>=2?'on':''}">② 응모</span></div>`;
+  let h=`<div class="t">설문 1분 → 바로 뽑기 + 추첨</div><div class="small" style="margin-top:2px">설문을 내면 스페셜 뽑기권 1장이 바로 생기고, 경품 추첨에도 응모돼요.</div>
+  <div class="steps"><span class="${step>=1?'on':''}">① 설문</span><span class="${step>=2?'on':''}">② 스페셜 뽑기 + 추첨 응모</span></div>`;
   if(step===1){
     if(c.surveyMode==='external'){
       h+=`<button class="btn n" id="svGo" ${c.surveyUrl?'':'disabled'}>${c.surveyUrl?'설문 하러 가기 ↗':'설문 링크를 곧 열어요'}</button>
@@ -464,19 +474,20 @@ function renderSpecial(){
     h+=`<div class="fld"><input class="inp" id="rfName" maxlength="12" placeholder="이름 또는 닉네임" value="${esc(me.name)}"></div>
       <div class="fld" style="margin-top:6px"><input class="inp" id="rfTel" inputmode="tel" placeholder="연락처 (선택 · 당첨 안내에만 사용)"></div>
       <div class="small">추첨 연락처는 당첨 안내에만 쓰고 행사 후 파기해요. 업체에는 절대 가지 않아요.</div>
-      <button class="btn c" id="rfBtn" style="margin-top:10px">스페셜 캔 열고 응모하기</button>`;
+      <button class="btn c" id="rfBtn" style="margin-top:10px">추첨 응모하기</button>${spLine}`;
   }
   el.innerHTML=h;
+  {const g=$('#spGo');if(g)g.onclick=()=>$('#vm').scrollIntoView({behavior:'smooth',block:'center'})}
   if(step===1&&c.surveyMode==='external'){
     if(c.surveyUrl)$('#svGo').onclick=()=>{window.open(c.surveyUrl,'_blank','noopener');me.surveyOpened=true;save();setTimeout(renderSpecial,400)};
-    $('#svDone').onchange=e=>{if(e.target.checked){me.surveyDone=true;save();S.addLog({type:'survey',uid:me.uid,day,mode:'external'});renderSpecial();renderHome()}};
+    $('#svDone').onchange=e=>{if(e.target.checked){me.surveyDone=true;save();grantSpecial();S.addLog({type:'survey',uid:me.uid,day,mode:'external'});renderSpecial();renderHome()}};
   }
   if(step===1&&c.surveyMode==='inapp'){
     $$('#specialIn .scale').forEach(g=>g.querySelectorAll('button').forEach(x=>x.onclick=()=>{sAns[g.dataset.q]=+x.dataset.v;g.querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===x))}));
     $$('#specialIn .chips').forEach(g=>g.querySelectorAll('button').forEach(x=>x.onclick=()=>{sAns[g.dataset.q]=x.dataset.v;g.querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===x))}));
     $$('#specialIn textarea').forEach(x=>x.oninput=()=>sAns[x.dataset.q]=x.value.trim());
     $('#svSubmit').onclick=()=>{const miss=c.surveyQs.find(q=>q.required&&!sAns[q.id]);if(miss)return toast(`'${miss.title}' 한 칸만 더!`);
-      S.addSurvey({uid:me.uid,level:me.level,day,t:Date.now(),a:sAns});me.surveyDone=true;save();S.addLog({type:'survey',uid:me.uid,day,mode:'inapp'});toast('설문 고마워요!');renderSpecial();renderHome()};
+      S.addSurvey({uid:me.uid,level:me.level,day,t:Date.now(),a:sAns});me.surveyDone=true;save();grantSpecial();S.addLog({type:'survey',uid:me.uid,day,mode:'inapp'});renderSpecial();renderHome()};
   }
   if(step===2)$('#rfBtn').onclick=e=>{const name=$('#rfName').value.trim();if(!name)return toast('이름이나 닉네임을 적어 주세요');
     const list=S.raffle();const no='R-'+String(list.length+1).padStart(4,'0');
@@ -484,7 +495,7 @@ function renderSpecial(){
     me.raffleNo=no;me.name=me.name||name;save();const r=e.target.getBoundingClientRect();sparkle(r.left+r.width/2,r.top,30);sfx('win');renderSpecial();renderHome()};
 }
 
-/* ---------- 내 쪽지함 ---------- */
+/* ---------- 내 후기함 ---------- */
 let myPane='rev',myAll=false;
 function renderMy(){
   const C=cfg(),Q=C.reviewQs,bs=S.booths(day),has=code=>!!me.stamps[key(day,code)];
@@ -493,17 +504,17 @@ function renderMy(){
   const cell=code=>{const b=bs.find(x=>x.code===code),on=has(code);return `<button class="mb-c ${on?'on':''} ${b&&b.c?'':'off'}" data-open="${code}" style="--r:${[-5,4,-2,6,0,-4][(+code.slice(2))%6]}deg" aria-label="${code}${on?' 방문함':''}">${code.slice(2)}</button>`};
   const ck=coins(),n=C.stampsPerSpin,left=n-candies()%n;
   $('#myBoard').innerHTML=`<div class="mb-top"><div class="mb-ring"><svg viewBox="0 0 78 78"><circle cx="39" cy="39" r="${R}" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="8"/><circle cx="39" cy="39" r="${R}" fill="none" stroke="#E57B73" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(CIR*pct).toFixed(1)} ${CIR.toFixed(1)}"/></svg><b>${doneA}<small>/${openA}</small></b></div>
-    <div class="mb-tx"><div class="t">${dObj().label} ${dObj().dowKo} 스탬프판</div><div class="s">캔디 ${candies()}개 · ${evName()} 코인 ${ck}개${ck?'':` · ${left}개 더 모으면 코인`}<br>칸을 누르면 그 부스 소개가 열려요</div></div></div>
+    <div class="mb-tx"><div class="t">${dObj().label} ${dObj().dowKo} 스탬프판</div><div class="s">스탬프 ${candies()}개 · 뽑기권 ${ck}장${ck?'':` · ${left}개 더 모으면 뽑기권`}<br>칸을 누르면 그 부스 소개가 열려요</div></div></div>
     <div class="mb-grid">${As.map(cell).join('')}</div>
     <div class="mb-lbl">상담 코너 ${doneB}/6</div><div class="mb-grid b">${Bs.map(c=>cell(c).replace('>'+c.slice(2)+'<','>B-'+c.slice(2)+'<')).join('')}</div>`;
   $$('#myBoard [data-open]').forEach(x=>x.onclick=()=>{const b=bs.find(y=>y.code===x.dataset.open);if(b&&b.c)openBooth(b.code);else toast('이 자리는 곧 공개돼요')});
-  /* 체험 쪽지: 접힌 카드, 최근 3개 + 더보기 */
+  /* 체험 후기: 접힌 카드, 최근 3개 + 더보기 */
   const rs=Object.entries(me.reviews).sort((a,b)=>b[1].t-a[1].t),show=myAll?rs:rs.slice(0,3);
   $('#myReviews').innerHTML=rs.length?show.map(([k,v])=>{const co=S.company(v.cid)||{},d=B.dates.find(x=>x.iso===k.split('|')[0]),sq=Q.find(q=>q.type==='stars'),sv=sq&&v.a[sq.id];
     return `<div class="rv"><button><span class="cd">${k.split('|')[1]}</span><span class="nm">${esc(co.service||'')}</span>${sv?`<span class="st">${'★'.repeat(sv)}</span>`:''}<span class="ar">▼</span></button>
     <div class="bd2"><div style="color:#8a8fa8;font-size:11.5px">${d?d.label:''} ${new Date(v.t).toTimeString().slice(0,5)} · ${esc(co.company||'')}</div>${Q.map(q=>{const a=v.a[q.id];if(a==null||a===''||(Array.isArray(a)&&!a.length)||q.type==='stars')return'';return `<div><b>${esc(q.title)}</b> ${esc(Array.isArray(a)?a.join(', '):a)}</div>`}).join('')}</div></div>`}).join('')
     +(rs.length>3&&!myAll?`<button class="rv-more" id="rvMore">더보기 (${rs.length-3}장 더)</button>`:'')
-    :`<div class="empty" style="margin:0 14px;width:calc(100% - 28px)">부스에서 캔디를 받고 쪽지를 남겨 보세요</div>`;
+    :`<div class="empty" style="margin:0 14px;width:calc(100% - 28px)">부스에서 스탬프를 받고 후기를 남겨 보세요</div>`;
   $$('#myReviews .rv>button').forEach(b=>b.onclick=()=>b.parentElement.classList.toggle('open'));
   {const mb=$('#rvMore');if(mb)mb.onclick=()=>{myAll=true;renderMy()}}
   /* 코스·상담 */
@@ -515,7 +526,7 @@ function renderMy(){
   $$('#myPlan [data-open]').forEach(x=>x.onclick=()=>openBooth(x.dataset.open));
   {const b1=$('#myCourseMap');if(b1)b1.onclick=()=>{filter='course';go('map')};$('#myCons').onclick=()=>{go('home');setTimeout(()=>fold('consult',true),150)}}
   $('#myInfo').innerHTML=`<div class="lbl">NAME</div><div style="font:400 20px var(--pop)">${esc(me.name||'-')} · ${esc(me.level||'-')}</div>
-    <div class="small">캔디 ${candies()}개 · 쪽지 ${Object.keys(me.reviews).length}장 · ${me.raffleNo?'추첨 응모 '+esc(me.raffleNo):'추첨 미응모'}</div>
+    <div class="small">스탬프 ${candies()}개 · 후기 ${Object.keys(me.reviews).length}장 · ${me.raffleNo?'추첨 응모 '+esc(me.raffleNo):'추첨 미응모'}</div>
     <button class="btn o" id="reHello" style="margin-top:10px">이름·학교급 고치기</button>`;
   $('#reHello').onclick=hello;
   const cnt={rev:rs.length,gift:me.spins.length,plan:(cr?1:0)+cx.length};
@@ -555,7 +566,7 @@ function renderQuiz(){
   const r=recommend(qs), f=FLAV[qs.goal]||FLAV.lesson;
   el.innerHTML=`<div class="qtop"><div class="dots">${QZ.map(()=>`<i class="on"></i>`).join('')}</div><button id="qSkip">닫기</button></div>
   <div class="result"><div class="awning sm"></div><div class="in2">
-    <div class="lbl">나의 에듀테크 캔디 맛</div>
+    <div class="lbl">나의 에듀테크 맛</div>
     <div style="display:flex;align-items:center;gap:10px"><div class="flav">${esc(f[0])}</div><span class="candy big" style="--c:${f[2]};flex:0 0 auto"><b></b></span></div>
     <div class="fdesc">${esc(f[1])}</div>
     <div class="lbl" style="margin-top:14px">${dObj().label} ${dObj().dowKo} 추천 부스 · 입구에서 가까운 순서</div>
@@ -601,7 +612,7 @@ function hello(){
   h.innerHTML=`<div class="awning"></div><div class="sh">
     <div class="zone">WELCOME · 팝업스토어</div>
     <div class="dsv" style="font-size:25px">오늘, 서로 반가운<br>에듀테크 팝업</div>
-    <div class="small">부스에서 캔디 스티커를 모으면 ${cfg().eventStyle==='roulette'?'룰렛을 돌릴':'자판기에서 캔을 뽑을'} 수 있어요.</div>
+    <div class="small">부스에서 체험 스탬프를 모으면 ${cfg().eventStyle==='roulette'?'룰렛을 돌릴':'경품을 뽑을'} 수 있어요.</div>
     <div class="fld" style="margin-top:12px"><input class="inp" id="hName" maxlength="12" placeholder="이름 또는 닉네임 (선택)" value="${esc(me.name)}"></div>
     <div class="chips" id="hLv" style="margin-top:10px">${LEVELS.map(l=>`<button class="chip ${l===lv?'on':''}" data-l="${l}">${l}</button>`).join('')}</div>
     <div class="row2" style="margin-top:14px"><button class="btn o" id="hGo">그냥 둘러볼래요</button><button class="btn c" id="hQuiz">추천 코스 받기</button></div>
@@ -621,17 +632,17 @@ function go(v,fromPop){if(!fromPop){const has=NAV.some(x=>x.name==='view');if(v!
   if(v==='map'&&filter==='course'&&me.course){const it=F.items.find(i=>i.code===me.course.codes[0]);if(it)setTimeout(()=>{const s=$('#mapScroll');s.scrollTop=Math.max(0,it.y*zoom-120);s.scrollLeft=Math.max(0,it.x*zoom-100)},30)}}
 $$('#nav [data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
 
-const earnText=()=>`부스 QR 찍으면 캔디 1개 · 체험 쪽지 쓰면 +1 · 캔디 ${cfg().stampsPerSpin}개 = ${evName()} 코인 1개`;
+const earnText=()=>`부스 QR 찍으면 스탬프 1개 · 체험 후기 쓰면 +1 · 스탬프 ${cfg().stampsPerSpin}개 = 뽑기권 1장`;
 function renderAll(){window.dispatchEvent(new Event('expo-render'));$$('[data-earn]').forEach(e=>e.textContent=earnText());{const hn=$('#howN');if(hn)hn.textContent=cfg().stampsPerSpin}renderSnd();renderDays();renderHome();if(view==='map'||!$('#plan').innerHTML)renderMap();renderGacha();renderMy()}
 window.addEventListener('storage',e=>{if(e.key===S.K.me)me=S.me()||me;renderAll()});
 renderAll();
-/* 부스 QR(?s=A-8.XXXX)로 들어오면 바로 캔디 스티커 */
+/* 부스 QR(?s=A-8.XXXX)로 들어오면 바로 체험 스탬프 */
 const qrArrive=(()=>{const m=/[?&]s=([AB]-\d+)\.([A-Z0-9]{4})/i.exec(location.search);if(!m)return false;
   const code=m[1].toUpperCase(),ok=m[2].toUpperCase()===S.stampTok(code);history.replaceState(null,'',location.pathname+location.hash);
   if(!ok){setTimeout(()=>toast('QR을 다시 찍어 주세요'),400);return true}
   const b=S.booths(day).find(x=>x.code===code);
   setTimeout(()=>{if(!b||!b.c){toast(code+' 자리는 지금 준비 중이에요');return}
-    if(me.stamps[key(day,code)]){openBooth(code);toast('이미 받은 캔디예요')}else giveCandy(b)},350);return true})();
+    if(me.stamps[key(day,code)]){openBooth(code);toast('이미 받은 스탬프예요')}else giveCandy(b)},350);return true})();
 /* 첫 인사 시트는 자동으로 띄우지 않음(들어오자마자 입력 요구 안 함) */
 addEventListener('offline',()=>toast('연결이 끊겼어요. 기록은 폰에 남고, 다시 연결되면 올라가요'));addEventListener('online',()=>toast('다시 연결됐어요'));
 window.__expo={nav:{push:navPush,pop:navPop},fold,hello,openBooth,go,openQuiz,get me(){return me},renderAll,get day(){return day},setDay(d){day=d;renderAll()},toast,save,esc,introOf,shortSv,recommend:typeof recommend==='function'?recommend:null,closeSheet};
