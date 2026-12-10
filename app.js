@@ -214,7 +214,7 @@ function renderGrid(){
   const usedTags=B.tags.filter(t=>bs.some(b=>b.c&&b.c.tag===t));
   const open_=bs.filter(b=>b.c),doneN=open_.filter(b=>me.stamps[key(day,b.code)]).length,leftN=open_.length-doneN;
   const isl=As.filter(i=>colOf(i.x)===3).map(i=>rowOf(i.y)),r1=Math.min(...isl);
-  G.innerHTML=`<div class="gmap"><div class="ghead"><b>제3전시장 지도</b><span>카드를 누르면 소개</span></div><div class="gearn">부스 QR 찍으면 스탬프 1개 · 스탬프 ${cfg().stampsPerSpin}개 = 뽑기권 1장</div>
+  G.innerHTML=`<div class="gmap"><div class="ghead"><b>제3전시장 지도</b><span>카드를 누르면 소개</span></div><div class="gearn">부스 QR을 찍으면 방문 도장(스탬프) 1개 · ${cfg().stampsPerSpin}개 모으면 경품 뽑기 1번</div>
    <div class="gB">${Bs.map(it=>cell(it,'')).join('')}</div>
    <div class="gA" style="--gh:${gh}px"><i class="road" style="grid-column:2;grid-row:1/span ${rows+1}"></i><i class="road" style="grid-column:5;grid-row:1/span ${rows+1}"></i>
    ${r1>3?`<span class="gnote c" style="grid-column:3/5;grid-row:1/${r1}">↑ 상담 코너<br>1:1로 편하게</span>`:''}
@@ -634,7 +634,7 @@ function go(v,fromPop){if(!fromPop){const has=NAV.some(x=>x.name==='view');if(v!
   if(v==='map'&&filter==='course'&&me.course){const it=F.items.find(i=>i.code===me.course.codes[0]);if(it)setTimeout(()=>{const s=$('#mapScroll');s.scrollTop=Math.max(0,it.y*zoom-120);s.scrollLeft=Math.max(0,it.x*zoom-100)},30)}}
 $$('#nav [data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
 
-const earnText=()=>`부스 QR 찍으면 스탬프 1개 · 체험 후기 쓰면 +1 · 스탬프 ${cfg().stampsPerSpin}개 = 뽑기권 1장`;
+const earnText=()=>`부스에서 QR을 찍으면 방문 도장(스탬프) 1개 · 후기 쓰면 +1 · ${cfg().stampsPerSpin}개 모으면 경품 뽑기 1번`;
 function renderAll(){window.dispatchEvent(new Event('expo-render'));$$('[data-earn]').forEach(e=>e.textContent=earnText());{const hn=$('#howN');if(hn)hn.textContent=cfg().stampsPerSpin}renderSnd();renderDays();renderHome();if(view==='map'||!$('#plan').innerHTML)renderMap();renderGacha();renderMy()}
 window.addEventListener('storage',e=>{if(e.key===S.K.me)me=S.me()||me;renderAll()});
 renderAll();
