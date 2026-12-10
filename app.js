@@ -72,7 +72,8 @@ function crossNote(b){
   return '';
 }
 const again=()=>me.spins.filter(s=>s.prize==='한 번 더!').length;
-const spinsToday=()=>me.spins.filter(s=>s.day===day&&!s.special).length;
+const drawDay=()=>B.dates.some(d=>d.iso===today)?today:day;
+const spinsToday=()=>me.spins.filter(s=>s.day===drawDay()&&!s.special).length;
 const spinCap=()=>{const m=+cfg().maxSpins||0;return m>0&&spinsToday()>=m};
 const hasSpecial=()=>!!(me.special&&!me.special.used);
 const coins=()=>Math.max(0,Math.floor(candies()/cfg().stampsPerSpin)+again()+(+me.testCoins||0)+(me.special?1:0)-me.spins.length);
@@ -82,7 +83,7 @@ const CANS=[['수업 반짝','민트','#3FA9A8'],['채점 해방','레몬','#F0C
 
 /* ---------- 날짜 ---------- */
 function renderDays(){
-  $('#days').innerHTML=B.dates.map(d=>`<button class="day ${d.iso===day?'on':''}" data-day="${d.iso}"><div class="d">${d.label} ${d.dowKo}</div><div class="w">${d.dow}${d.iso===today?'':' · 팝업 오픈'}</div>${d.iso===today?'<span class="tg">TODAY</span>':''}</button>`).join('');
+  $('#days').innerHTML=B.dates.map(d=>`<button class="day ${d.iso===day?'on':''}" data-day="${d.iso}"><div class="d">${d.label} ${d.dowKo}</div><div class="w">${d.dow}${d.iso===today?'':''}</div>${d.iso===today?'<span class="tg">TODAY</span>':''}</button>`).join('');
   $$('#days .day').forEach(b=>b.onclick=()=>{day=b.dataset.day;renderAll()});
 }
 
@@ -100,7 +101,7 @@ function renderHome(){
   $('#coinHint').textContent=ck?`뽑기권 ${ck}장! ${cfg().eventStyle==='roulette'?'돌리러':'뽑으러'} 가요`:(left===1?'한 칸만 더! 곧 뽑기권이 생겨요':`${left}개 더 모으면 뽑기권 1장!`);
   $('#jarHint').textContent=tot?`전체 ${tot}개`:'';
   $('#pills').innerHTML=[`<span class="pill c">뽑기권 ${ck}장</span>`,
-    c.reviewOn?`<span class="pill">체험 후기 ${Object.keys(me.reviews).length}장</span>`:'',
+    c.reviewOn?`<span class="pill">체험 후기 ${Object.keys(me.reviews).length}건</span>`:'',
     me.raffleNo?`<span class="pill t">추첨 응모 완료</span>`:''].join('');
   $('#surveyStripSub').textContent=me.raffleNo?'응모 완료!':(me.surveyDone?'추첨 응모가 남았어요':'뽑기권 1장 + 추첨 응모');
   $('#surveyStripOk').textContent=me.raffleNo?'DONE':'GO';
@@ -207,7 +208,7 @@ function renderGrid(){
   const minY=Math.min(...As.map(i=>i.y)), maxY=Math.max(...As.map(i=>i.y)), rowOf=y=>Math.round((y-minY)/1.5)+1, rows=rowOf(maxY)+1;
   const crs=me.course&&me.course.day===day?me.course.codes:[];
   const cell=(it,style)=>{const b=bs.find(x=>x.code===it.code)||{code:it.code,type:it.code[0]==='A'?'demo':'consult'},cons=b.type==='consult',st=me.stamps[key(day,it.code)],ri=crs.indexOf(it.code);
-    return `<button class="gc ${cons?'cons':''} ${b.c?'':'soon'} ${st?'st':''} ${boothMatch(b)?'':'dim'} ${ri>=0?'rt':''}" data-open="${it.code}" style="${style};--tc:${b.c?tagColor(b.c.tag):'#cfd5e6'};--rot:${[-.7,.5,-.3,.8,0,-.5][(parseInt(it.code.slice(2))||0)%6]}deg">${b.c?'<i class="tp"></i>':''}${st?'<em class="vs">방문</em>':''}<span class="k">${it.code}</span><span class="s">${b.c?esc(shortSv(b.c)):(cons?'곧 공개':'준비 중')}</span>${ri>=0?`<span class="rn">${ri+1}</span>`:''}</button>`};
+    return `<button class="gc ${cons?'cons':''} ${b.c?'':'soon'} ${st?'st':''} ${boothMatch(b)?'':'dim'} ${ri>=0?'rt':''}" data-open="${it.code}" style="${style};--tc:${b.c?tagColor(b.c.tag):'#cfd5e6'};--rot:${[-.7,.5,-.3,.8,0,-.5][(parseInt(it.code.slice(2))||0)%6]}deg">${b.c?'<i class="tp"></i>':''}<span class="k">${it.code}${st?' <em class="vs">방문</em>':''}</span><span class="s">${b.c?esc(shortSv(b.c)):(cons?'곧 공개':'준비 중')}</span>${ri>=0?`<span class="rn">${ri+1}</span>`:''}</button>`};
   const avail=Math.max(380,Math.min(560,innerHeight-360)), gh=Math.max(17,Math.min(24,Math.floor(avail/rows)));
   const door=F.items.find(i=>i.label==='3전시장 출입구'), info=F.items.find(i=>i.label==='안내 부스');
   const usedTags=B.tags.filter(t=>bs.some(b=>b.c&&b.c.tag===t));
@@ -401,14 +402,14 @@ function renderGacha(){
   const need=left===1?'스탬프 1개만 더 모으면 뽑기권이 생겨요':`스탬프 ${left}개 더 모으면 뽑기권 1장`;
   if(!rl){if(!busy)$('#dome').innerHTML=CANS.map((x,i)=>`<div class="vc"><div class="can ${x[3]?'lt':''}" data-i="${i}" style="--c:${x[2]}"><span><small>${x[0]}</small><b>${x[1]}</b></span></div></div>`).join('');
     $('#vmCoin').textContent=ck;$('#vmPush').disabled=!ck||busy;$('#vmPushSub').textContent=cap?'오늘은 여기까지':(hasSpecial()?'스페셜 뽑기권으로 뽑기':(ck?'뽑기권 1장으로 뽑기':'뽑기권이 필요해요'));
-    $('#vmMsg').textContent=cap?`하루 ${c.maxSpins}번까지 뽑을 수 있어요. 내일 또 만나요`:(ck?'PUSH를 누르면 캔이 떨어져요':need)}
+    $('#vmMsg').textContent=cap?`하루 ${c.maxSpins}번까지 뽑을 수 있어요. 내일 또 만나요`:(ck?'PUSH를 누르면 뽑기가 시작돼요':need)}
   else{const seg=360/pz.length;$('#wheel').style.background=`conic-gradient(${pz.map((p,i)=>`${p.color} ${i*seg}deg ${(i+1)*seg}deg`).join(',')})`;
     $('#wheel').innerHTML=pz.map((p,i)=>`<div class="wl" style="transform:rotate(${i*seg+seg/2-90}deg)">${esc(p.name)}</div>`).join('')}
   $('#spinBtn').disabled=!ck||busy;
   $('#spinBtn').textContent=ck?'룰렛 돌리기':need;
   /* 경품 수령: 운영진이 확인 번호를 눌러 '받음' 처리(같은 화면 두 번 못 쓰게) */
   const noGift=s=>s.prize==='한 번 더!'||s.prize===cfg().consolName||/다음 기회/.test(s.prize);
-  const h=me.spins.slice().reverse().map(s=>`<div class="hi"><span>${new Date(s.t).toTimeString().slice(0,5)} · ${s.style==='roulette'?'룰렛':'경품 뽑기'}</span><b>${esc(s.prize)}</b>${noGift(s)?'':(s.given?`<em class="gv ok">받음 ${new Date(s.given).toTimeString().slice(0,5)}</em>`:`<button class="gv" data-give="${s.t}">운영진 확인</button>`)}</div>`).join('');
+  const h=me.spins.slice().reverse().map(s=>`<div class="hi"><span>${new Date(s.t).toTimeString().slice(0,5)} · ${s.special?'스페셜 뽑기':(s.style==='roulette'?'룰렛':'경품 뽑기')}</span><b>${esc(s.prize)}</b>${noGift(s)?'':(s.given?`<em class="gv ok">받음 ${new Date(s.given).toTimeString().slice(0,5)}</em>`:`<button class="gv" data-give="${s.t}">운영진 확인</button>`)}</div>`).join('');
   $('#hist').innerHTML=h;$('#myHist').innerHTML=h||`<div class="hi"><span>아직 뽑은 기록이 없어요</span></div>`;
   $$('[data-give]').forEach(b=>b.onclick=()=>{const pin=prompt('운영진 확인 번호를 입력해 주세요 (운영진이 눌러요)');if(pin==null)return;
     if(String(pin).trim()!==String(cfg().staffPin)){toast('확인 번호가 달라요');return}
@@ -417,15 +418,16 @@ function renderGacha(){
 }
 /* 경품 뽑기: 서버의 '나간 수'를 보고 남은 재고 안에서만 당첨(재고 0이면 안 나옴). 연결이 안 되면 꽝(응원) */
 const hmMin=()=>{const n=S.kstNow();return +n.slice(11,13)*60+ +n.slice(14,16)};
-function giftAvail(C,d){const frac=C.pace&&day===today?Math.max(.15,Math.min(1,(hmMin()-600)/420+.15)):1;
+function giftAvail(C,d){const day=drawDay();const frac=C.pace&&day===today?Math.max(.15,Math.min(1,(hmMin()-600)/420+.15)):1;
   return C.gifts.slice(0,8).map((g,i)=>{const tot=+(g.qty&&g.qty[day])||0,gv=+d['g'+i]||0;return Math.max(0,Math.min(tot,Math.ceil(tot*frac))-gv)})}
-function chooseKey(C,d){const av=giftAvail(C,d),left=C.gifts.slice(0,8).reduce((n,g,i)=>n+Math.max(0,(+(g.qty&&g.qty[day])||0)-(+d['g'+i]||0)),0);
+function chooseKey(C,d){const day=drawDay();const av=giftAvail(C,d),left=C.gifts.slice(0,8).reduce((n,g,i)=>n+Math.max(0,(+(g.qty&&g.qty[day])||0)-(+d['g'+i]||0)),0);
   const spun=C.gifts.slice(0,8).reduce((n,g,i)=>n+(+d['g'+i]||0),0)+(+d.c||0),N=(+C.expectV||0)*(+C.expectS||0),remain=Math.max(N-spun,left,1);
   let r=Math.random()*remain;for(let i=0;i<av.length;i++){r-=av[i];if(r<0)return 'g'+i}return 'c'}
-function chooseSpecial(C,d){let av=giftAvail(C,d);if(!av.some(Boolean))av=C.gifts.slice(0,8).map((g,i)=>Math.max(0,(+(g.qty&&g.qty[day])||0)-(+d['g'+i]||0)));
+function chooseSpecial(C,d){const day=drawDay();let av=giftAvail(C,d);if(!av.some(Boolean))av=C.gifts.slice(0,8).map((g,i)=>Math.max(0,(+(g.qty&&g.qty[day])||0)-(+d['g'+i]||0)));
   const tot=av.reduce((x,y)=>x+y,0);if(!tot)return 'c';let r=Math.random()*tot;for(let i=0;i<av.length;i++){r-=av[i];if(r<0)return 'g'+i}return 'c'}
-async function drawPrize(special){const C=cfg(),SY=window.ExpoSync;let key='c';const pick=special&&C.specialNoLose?chooseSpecial:chooseKey;
-  if(SY&&SY.ok&&SY.stock){try{key=await Promise.race([SY.stock.draw(day,d=>pick(C,d)),new Promise((_,rej)=>setTimeout(()=>rej(new Error('slow')),3500))])}catch(e){if(special)return null;key='c';try{SY.stock.bump(day,'c')}catch(_){}}}
+async function drawPrize(special){const C=cfg(),SY=window.ExpoSync,day=drawDay();let key='c';const pick=special&&C.specialNoLose?chooseSpecial:chooseKey;
+  if(TESTMODE){let d={};try{if(SY&&SY.ok&&SY.stock)d=await Promise.race([SY.stock.get(day),new Promise(r=>setTimeout(()=>r({}),2500))])}catch(e){}key=pick(C,d||{})}  /* 테스트 주소에서는 실제 재고를 줄이지 않음 */
+  else if(SY&&SY.ok&&SY.stock){try{key=await Promise.race([SY.stock.draw(day,d=>pick(C,d)),new Promise((_,rej)=>setTimeout(()=>rej(new Error('slow')),3500))])}catch(e){if(special)return null;key='c';try{SY.stock.bump(day,'c')}catch(_){}}}
   else if(special)return null;
   if(key==='c')return (!special&&Math.random()*100<(+C.againPct||0))?'한 번 더!':C.consolName;
   const g=C.gifts[+key.slice(1)];return g?g.name:C.consolName}
@@ -434,12 +436,12 @@ $('#spinBtn').onclick=async()=>{
   const c=cfg(),pz=S.prizeList(c),pname=await drawPrize(sp);
   if(pname==null){busy=false;renderGacha();toast('연결이 잠깐 끊겼어요. 스페셜 뽑기는 연결된 뒤에 눌러 주세요');return}
   const p={name:pname},idx=Math.max(0,pz.findIndex(x=>x.name===pname));
-  const finish=()=>{busy=false;me.spins.push({t:Date.now(),prize:p.name,day,style:c.eventStyle,special:sp||undefined,test:TESTMODE||undefined});if(sp)me.special.used=true;save();S.addLog({type:'spin',uid:me.uid,day,prize:p.name});
-    $('#prizeP').textContent=p.name;{const ps=$('#prizeS'),ng=p.name==='한 번 더!'||p.name===c.consolName;if(ps)ps.textContent=p.name==='한 번 더!'?'뽑기권이 한 장 더 생겼어요. 한 번 더 눌러 보세요':(ng?'부스를 더 돌면 또 뽑을 수 있어요':'운영 부스에서 이 화면을 보여 주세요')}$('#prize').classList.add('on');setTimeout(()=>{try{$('#prize').scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}},80);const r=$('#prize').getBoundingClientRect();{const ng=p.name===c.consolName;if(p.name==='한 번 더!')sfx('again');else if(ng)sfx('lose');else{sfx('win');buzz([60,40,60,40,120]);sparkle(r.left+r.width/2,r.top+20,34)}}renderGacha();renderHome()};
+  const finish=()=>{busy=false;me.spins.push({t:Date.now(),prize:p.name,day:drawDay(),style:c.eventStyle,special:sp||undefined,test:TESTMODE||undefined});if(sp)me.special.used=true;save();S.addLog({type:'spin',uid:me.uid,day,prize:p.name});
+    $('#prizeP').textContent=p.name;{const ps=$('#prizeS'),ng=p.name==='한 번 더!'||p.name===c.consolName;if(ps)ps.textContent=p.name==='한 번 더!'?'뽑기권이 한 장 더 생겼어요. 한 번 더 눌러 보세요':(ng?(sp?'준비한 경품이 모두 나갔어요. 추첨 응모는 그대로예요':'부스를 더 돌면 또 뽑을 수 있어요'):'운영 부스에서 이 화면을 보여 주세요')}$('#prize').classList.add('on');setTimeout(()=>{try{$('#prize').scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}},80);const r=$('#prize').getBoundingClientRect();{const ng=p.name===c.consolName;if(p.name==='한 번 더!')sfx('again');else if(ng)sfx('lose');else{sfx('win');buzz([60,40,60,40,120]);sparkle(r.left+r.width/2,r.top+20,34)}}renderGacha();renderHome()};
   if(c.eventStyle==='roulette'){$('#prizeK').textContent='룰렛 선물';const seg=360/pz.length;rot=rot-rot%360+360*6+(360-(idx*seg+seg/2));$('#wheel').style.transform=`rotate(${rot}deg)`;setTimeout(finish,4300);return}
   const vm=$('#vm'),cans=$$('#dome .can'),ci=Math.floor(Math.random()*cans.length),can=cans[ci],out=$('#outcap'),cn=CANS[ci];
   out.className='vm-can'+(cn[3]?' lt':'');out.style.setProperty('--c',cn[2]);out.textContent=cn[1];void out.offsetWidth;
-  $('#vmPush').disabled=true;$('#vmMsg').textContent='덜컹, 캔이 내려와요';$('#prizeK').textContent=`${cn[0]} ${cn[1]}맛 캔 속 선물`;
+  $('#vmPush').disabled=true;$('#vmMsg').textContent='덜컹, 내려오는 중…';$('#prizeK').textContent=sp?'스페셜 뽑기 결과':'뽑기 결과';
   vm.classList.add('go');sfx('push');buzz(20);
   setTimeout(()=>{can&&can.classList.add('pick');sfx('rattle')},450);
   setTimeout(()=>{if(can){can.classList.remove('pick');can.classList.add('gone')}},950);
@@ -453,7 +455,7 @@ $('#vmPush').onclick=()=>$('#spinBtn').click();
 let sAns={};
 function renderSpecial(){
   const c0=cfg(),c=Object.assign({},c0,{surveyMode:(c0.surveyMode==='external'&&!c0.surveyUrl)?'inapp':c0.surveyMode}),el=$('#specialIn');
-  const spLine=me.special?(me.special.used?'<div class="small" style="margin:6px 0 0">스페셜 뽑기는 이미 썼어요.</div>':'<button class="btn c" id="spGo" style="margin:8px 0 0">스페셜 뽑기권 쓰러 가기 ↑</button>'):'';
+  const spLine=me.special?(me.special.used?'<div class="small" style="margin:6px 0 0;text-align:center">스페셜 뽑기는 이미 썼어요.</div>':'<button class="btn c" id="spGo" style="margin:8px 0 0">스페셜 뽑기권 쓰러 가기 ↑</button>'):'';
   if(me.raffleNo){el.innerHTML=`<div class="t" style="text-align:center">설문 고마워요!</div><div style="text-align:center;margin-top:8px"><div class="lbl">추첨 응모 번호</div><div style="font:400 34px var(--pop);color:var(--coral2)">${esc(me.raffleNo)}</div><div class="small">응모 완료. 당첨되면 현장에서 알려 드려요.</div></div>${spLine}`;
     {const g=$('#spGo');if(g)g.onclick=()=>$('#vm').scrollIntoView({behavior:'smooth',block:'center'})}return}
 
@@ -504,7 +506,7 @@ function renderMy(){
   const cell=code=>{const b=bs.find(x=>x.code===code),on=has(code);return `<button class="mb-c ${on?'on':''} ${b&&b.c?'':'off'}" data-open="${code}" style="--r:${[-5,4,-2,6,0,-4][(+code.slice(2))%6]}deg" aria-label="${code}${on?' 방문함':''}">${code.slice(2)}</button>`};
   const ck=coins(),n=C.stampsPerSpin,left=n-candies()%n;
   $('#myBoard').innerHTML=`<div class="mb-top"><div class="mb-ring"><svg viewBox="0 0 78 78"><circle cx="39" cy="39" r="${R}" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="8"/><circle cx="39" cy="39" r="${R}" fill="none" stroke="#E57B73" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(CIR*pct).toFixed(1)} ${CIR.toFixed(1)}"/></svg><b>${doneA}<small>/${openA}</small></b></div>
-    <div class="mb-tx"><div class="t">${dObj().label} ${dObj().dowKo} 스탬프판</div><div class="s">스탬프 ${candies()}개 · 뽑기권 ${ck}장${ck?'':` · ${left}개 더 모으면 뽑기권`}<br>칸을 누르면 그 부스 소개가 열려요</div></div></div>
+    <div class="mb-tx"><div class="t">${dObj().label} ${dObj().dowKo} 스탬프판</div><div class="s">방문 ${doneA+doneB}곳${bonus()?` + 후기 ${bonus()}건`:''} = 스탬프 ${candies()}개 · 뽑기권 ${ck}장<br>칸을 누르면 그 부스 소개가 열려요</div></div></div>
     <div class="mb-grid">${As.map(cell).join('')}</div>
     <div class="mb-lbl">상담 코너 ${doneB}/6</div><div class="mb-grid b">${Bs.map(c=>cell(c).replace('>'+c.slice(2)+'<','>B-'+c.slice(2)+'<')).join('')}</div>`;
   $$('#myBoard [data-open]').forEach(x=>x.onclick=()=>{const b=bs.find(y=>y.code===x.dataset.open);if(b&&b.c)openBooth(b.code);else toast('이 자리는 곧 공개돼요')});
@@ -526,7 +528,7 @@ function renderMy(){
   $$('#myPlan [data-open]').forEach(x=>x.onclick=()=>openBooth(x.dataset.open));
   {const b1=$('#myCourseMap');if(b1)b1.onclick=()=>{filter='course';go('map')};$('#myCons').onclick=()=>{go('home');setTimeout(()=>fold('consult',true),150)}}
   $('#myInfo').innerHTML=`<div class="lbl">NAME</div><div style="font:400 20px var(--pop)">${esc(me.name||'-')} · ${esc(me.level||'-')}</div>
-    <div class="small">스탬프 ${candies()}개 · 후기 ${Object.keys(me.reviews).length}장 · ${me.raffleNo?'추첨 응모 '+esc(me.raffleNo):'추첨 미응모'}</div>
+    <div class="small">스탬프 ${candies()}개 · 후기 ${Object.keys(me.reviews).length}건 · ${me.raffleNo?'추첨 응모 '+esc(me.raffleNo):'추첨 미응모'}</div>
     <button class="btn o" id="reHello" style="margin-top:10px">이름·학교급 고치기</button>`;
   $('#reHello').onclick=hello;
   const cnt={rev:rs.length,gift:me.spins.length,plan:(cr?1:0)+cx.length};
@@ -610,8 +612,8 @@ function recommend(a){
 function hello(){
   const h=$('#hello');let lv=me.level;
   h.innerHTML=`<div class="awning"></div><div class="sh">
-    <div class="zone">WELCOME · 팝업스토어</div>
-    <div class="dsv" style="font-size:25px">오늘, 서로 반가운<br>에듀테크 팝업</div>
+    <div class="zone">WELCOME</div>
+    <div class="dsv" style="font-size:25px">반가워요,<br>선생님</div>
     <div class="small">부스에서 체험 스탬프를 모으면 ${cfg().eventStyle==='roulette'?'룰렛을 돌릴':'경품을 뽑을'} 수 있어요.</div>
     <div class="fld" style="margin-top:12px"><input class="inp" id="hName" maxlength="12" placeholder="이름 또는 닉네임 (선택)" value="${esc(me.name)}"></div>
     <div class="chips" id="hLv" style="margin-top:10px">${LEVELS.map(l=>`<button class="chip ${l===lv?'on':''}" data-l="${l}">${l}</button>`).join('')}</div>

@@ -815,6 +815,9 @@ td.n{font:700 12.5px var(--mono);text-align:right}
 #intro .nm{font-size:min(30px,8vw);line-height:1.22}
 
 #intro .ishop{z-index:2}#intro .cd{z-index:1}#intro .icr,#intro .skip{z-index:2}#intro .ibd{background:#fffdf8}
+
+#app .gc .vs{position:static;display:inline-block;width:auto;height:auto;margin:0 0 0 2px;padding:0 3px;border-radius:6px;border:1px dashed #d9635a;color:#d9635a;font:700 9px var(--hand);font-style:normal;transform:rotate(-6deg);background:#fff3f0;line-height:1.15;vertical-align:1px}
+#app .gc.cons .vs{font-size:8px}
 </style>
 </head>
 <body>
@@ -902,7 +905,7 @@ el.addEventListener('click',function(e){if(!rang){rang=true;chime()}if(e.target.
     <div id="gridView"></div>
     <div id="mapView" class="hide">
       <div class="mapbox">
-        <div class="maphead"><div class="t"><u>제3전시장 배치도</u></div><div class="legend"><span><i style="background:var(--teal)"></i>팝업 매장</span><span><i style="background:var(--coral2)"></i>상담 코너</span></div></div>
+        <div class="maphead"><div class="t"><u>제3전시장 배치도</u></div><div class="legend"><span><i style="background:var(--teal)"></i>시연 부스</span><span><i style="background:var(--coral2)"></i>상담 코너</span></div></div>
         <div class="mapscroll" id="mapScroll"><div class="plan" id="plan"></div></div>
         <div class="mapnote"><span>부스를 누르면 소개가 펼쳐져요</span><span>월·화 같은 자리</span></div>
       </div>
@@ -917,11 +920,11 @@ el.addEventListener('click',function(e){if(!rang){rang=true;chime()}if(e.target.
     <div id="testBar" class="hide" style="margin:8px 16px 0"><button class="btn o sm" id="testCoin">테스트: 뽑기권 +1</button> <span class="small" style="margin:0">테스트 주소에서만 보여요</span></div>
     <div id="gachaBox">
       <div class="vm" id="vm">
-        <div class="vm-top"><b>경품 자판기</b><span>EDUTECH CANDY</span></div>
+        <div class="vm-top"><b>경품 뽑기</b><span>EDUTECH POP-UP</span></div>
         <div class="vm-win" id="dome"></div>
         <div class="vm-ctl">
           <div class="vm-coin"><i></i><span>뽑기권</span><b id="vmCoin">0</b></div>
-          <button class="vm-push" id="vmPush" aria-label="캔 뽑기">PUSH<small id="vmPushSub">뽑기권 1장으로 뽑기</small></button>
+          <button class="vm-push" id="vmPush" aria-label="경품 뽑기">PUSH<small id="vmPushSub">뽑기권 1장으로 뽑기</small></button>
         </div>
         <div class="vm-out"><div class="vm-can" id="outcap"></div></div>
       </div>
@@ -929,7 +932,7 @@ el.addEventListener('click',function(e){if(!rang){rang=true;chime()}if(e.target.
     </div>
     <div id="rouletteBox" class="hide"><div class="wheel-wrap"><div class="pin"></div><div class="wheel" id="wheel"></div><div class="hub">EVENT</div></div></div>
     <div class="sec" id="spinWrap" style="margin-top:10px"><button class="btn c" id="spinBtn">룰렛 돌리기</button></div>
-    <div class="prize" id="prize"><div class="small" id="prizeK" style="margin:0">캔 속 선물</div><div class="p" id="prizeP">-</div><div class="small" id="prizeS">운영 부스에서 이 화면을 보여 주세요</div></div>
+    <div class="prize" id="prize"><div class="small" id="prizeK" style="margin:0">뽑기 결과</div><div class="p" id="prizeP">-</div><div class="small" id="prizeS">운영 부스에서 이 화면을 보여 주세요</div></div>
     <div class="hist" id="hist"></div>
     <div class="special" id="special"><div class="awning sm"></div><div class="in" id="specialIn"></div></div>
   </section>
@@ -972,14 +975,14 @@ el.addEventListener('click',function(e){if(!rang){rang=true;chime()}if(e.target.
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="data.js?v=12100924"></script>
-<script src="intro.js?v=12100924"></script>
-<script src="sync.js?v=12100924"></script>
-<script src="app.js?v=12100924"></script>
-<script src="admin.js?v=12100924"></script>
-<script src="consult.js?v=12100924"></script>
-<script src="chat.js?v=12100924"></script>
-<script src="pick.js?v=12100924"></script>
+<script src="data.js?v=12100933"></script>
+<script src="intro.js?v=12100933"></script>
+<script src="sync.js?v=12100933"></script>
+<script src="app.js?v=12100933"></script>
+<script src="admin.js?v=12100933"></script>
+<script src="consult.js?v=12100933"></script>
+<script src="chat.js?v=12100933"></script>
+<script src="pick.js?v=12100933"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
 </body>
 </html>

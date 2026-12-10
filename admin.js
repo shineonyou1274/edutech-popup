@@ -188,7 +188,7 @@ function assign(){
   const used=new Set(Object.values(a).filter(Boolean));
   body(`<div class="panel"><div class="ph"><span>부스 배정 · 가안 (자리는 배치도 고정)</span>${daySel(asDay,d=>{asDay=d;renderRoom()})}</div><div class="pb">
   <div class="arow"><button class="abtn c" id="asSave">저장</button><button class="abtn o" id="asCopy">다른 날로 복사</button><button class="abtn o" id="asReset">초안으로</button><button class="abtn o" id="asExp">JSON 내보내기</button><label class="abtn o">JSON 불러오기<input type="file" id="asImp" accept=".json" hidden></label></div>
-  <div class="sub">팝업 매장(시연) A-1 ~ A-28</div><div class="asg">${Array.from({length:28},(_,i)=>cell('A-'+(i+1))).join('')}</div>
+  <div class="sub">시연 부스 A-1 ~ A-28</div><div class="asg">${Array.from({length:28},(_,i)=>cell('A-'+(i+1))).join('')}</div>
   <div class="sub">단골 상담 코너 B-1 ~ B-6</div><div class="asg">${Array.from({length:6},(_,i)=>cell('B-'+(i+1))).join('')}</div>
   <div class="sub">이날 배정 안 된 업체</div><div class="small">${comps.filter(c=>!used.has(c.id)).map(c=>esc(c.company)+' · '+esc(c.service)).join('<br>')||'모두 배정됨'}</div>
   <div class="sub">업체 추가 (늦은 신청)</div><div class="arow"><input id="ncCo" placeholder="업체명" style="flex:1;padding:8px;border:1.5px solid var(--line);border-radius:10px"><input id="ncSv" placeholder="서비스명" style="flex:1;padding:8px;border:1.5px solid var(--line);border-radius:10px"><button class="abtn" id="ncAdd">추가</button></div>
@@ -226,8 +226,8 @@ function event(){
   const ds=B.dates,inp='padding:7px;border:1.5px solid var(--line);border-radius:8px';
   if(!pz.stock&&SY().stock){pz.stock={};Promise.all(ds.map(d=>SY().stock.get(d.iso).then(x=>pz.stock[d.iso]=x).catch(()=>pz.stock[d.iso]={}))).then(()=>{if(tab==='event')renderRoom()})}
   const st=(iso,k)=>+((pz.stock||{})[iso]||{})[k]||0;
-  body(`<div class="panel"><div class="ph"><span>이벤트 설정</span><span>자판기 / 룰렛</span></div><div class="pb">
-  <div class="fld"><label>모양</label><select id="evStyle"><option value="gacha" ${C.eventStyle==='gacha'?'selected':''}>경품 뽑기</option><option value="roulette" ${C.eventStyle==='roulette'?'selected':''}>이벤트 룰렛</option></select></div>
+  body(`<div class="panel"><div class="ph"><span>이벤트 설정</span><span>경품 뽑기 / 룰렛</span></div><div class="pb">
+  <div class="fld"><label>모양</label><select id="evStyle"><option value="gacha" ${C.eventStyle==='gacha'?'selected':''}>자판기 모양</option><option value="roulette" ${C.eventStyle==='roulette'?'selected':''}>이벤트 룰렛</option></select></div>
   <div class="arow"><div class="fld" style="flex:1"><label>스탬프 몇 개 = 뽑기권 1장</label><input id="nSpin" type="number" min="1" value="${C.stampsPerSpin}"></div><div class="fld" style="flex:1"><label>경품 수령 확인 번호(운영진만)</label><input id="stPin" inputmode="numeric" value="${esc(C.staffPin)}"></div>
   <div class="fld" style="flex:1"><label>상담 코너 스탬프 = 스탬프 몇 개 몫</label><input id="cw" type="number" min="1" value="${C.consultWeight}"></div></div>
   <div class="arow" style="margin-top:10px;align-items:flex-end"><div class="fld" style="flex:1"><label>운영실 비밀번호 바꾸기 (6자 이상)</label><input id="npw" type="text" autocomplete="off" placeholder="새 비밀번호"></div><button class="abtn o" id="npwGo">바꾸기</button></div></div></div>

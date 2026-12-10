@@ -1046,7 +1046,7 @@ window.EXPO_BASE = {
 
 /* 앱 내 기본 설문(예시 문항, 운영실에서 수정) */
 window.EXPO_SURVEY_DEFAULT = [
- {id:'q1',type:'scale5',title:'오늘 에듀테크 팝업, 전체적으로 어땠어요?',required:true},
+ {id:'q1',type:'scale5',title:'오늘 에듀테크 시연 설명회, 전체적으로 어땠어요?',required:true},
  {id:'q2',type:'choice',title:'가장 도움이 된 부스 유형은?',options:['교과 맞춤형 코스웨어','서·논술형 평가 도구','업무 도구','AI 콘텐츠 제작','코딩·하드웨어','사회정서·독서'],required:true},
  {id:'q3',type:'choice',title:'학교에서 써 보고 싶은 서비스가 생겼나요?',options:['네, 바로 써 볼래요','검토해 볼래요','아직은 잘 모르겠어요'],required:true},
  {id:'q4',type:'text',title:'다음 행사에 바라는 점 한 줄',required:false}
