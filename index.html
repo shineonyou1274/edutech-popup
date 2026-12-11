@@ -827,6 +827,17 @@ td.n{font:700 12.5px var(--mono);text-align:right}
 /* ---- 부스 전용판 ---- */
 html.lite #tlVend,html.lite #tlCons,html.lite #surveyStrip,html.lite .st-drawers [data-fold="jar"],html.lite #navGacha,html.lite #nav [data-go="my"],html.lite .earn,html.lite .gearn,html.lite .gprog,html.lite #sndBtn,html.lite .vs,html.lite #v-gacha,html.lite #v-my{display:none!important}
 html.lite .st-row{display:block}html.lite .st-row .quiz-cta{width:100%}
+
+/* 부스 안내판: 홈·지도 버튼을 위로, 하단 탭 없음 */
+.tnav{height:34px;padding:0 11px 0 9px;border-radius:17px;background:#fff;border:1.5px solid #dcd6c8;color:var(--ink);display:inline-flex;align-items:center;gap:4px;font:400 14px var(--pop);white-space:nowrap}
+.tnav.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.st-head.mini .tnav{height:30px;padding:0 9px 0 7px;font-size:13px}
+html.lite #nav{display:none!important}
+@media(max-width:374px){.tnav{padding:0 9px 0 7px;font-size:13px}.ic-row{gap:5px}.st-credit .by{display:none}}
+
+html.lite #app{padding-bottom:28px!important}
+html.lite .sheet:not(.on){box-shadow:none!important}
+html.lite .st-head.mini{position:sticky;top:0;z-index:25;background:var(--cream);box-shadow:0 2px 0 rgba(43,53,102,.06)}
 </style>
 </head>
 <body>
@@ -872,7 +883,7 @@ el.addEventListener('click',function(e){if(!rang){rang=true;chime()}if(e.target.
 <div class="wrap" id="app">
   <header class="st-head">
     <div class="st-awn"></div>
-    <div class="st-credit"><span class="by">주최</span><img id="logo" src="assets/gne_logo.png" alt="경상남도교육청"><span class="ic-row"><button id="howBtn" class="icb" aria-label="이용법" title="이용법">?</button><button id="sndBtn" class="icb" aria-label="효과음 켜기/끄기" title="효과음"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path class="wave" d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/><path class="mute" d="M17 9l5 6M22 9l-5 6"/></svg></button></span></div>
+    <div class="st-credit"><span class="by">주최</span><img id="logo" src="assets/gne_logo.png" alt="경상남도교육청"><span class="ic-row"><button class="tnav on" data-go="home" aria-label="홈"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5.5 9.5V20h13V9.5"/></svg><span>홈</span></button><button class="tnav" data-go="map" aria-label="지도"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4L3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5L9 4z"/><path d="M9 4v13.5M15 6.5V20"/></svg><span>지도</span></button><button id="howBtn" class="icb" aria-label="이용법" title="이용법">?</button><button id="sndBtn" class="icb" aria-label="효과음 켜기/끄기" title="효과음"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path class="wave" d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/><path class="mute" d="M17 9l5 6M22 9l-5 6"/></svg></button></span></div>
     <div class="hero st-title">
       <div class="k">EDUTECH POP-UP STORE<span class="open" id="openTag">OPEN</span></div>
       <h1>2026 경남<br><em>에듀테크 시연</em> 설명회</h1>
@@ -998,11 +1009,11 @@ el.addEventListener('click',function(e){if(!rang){rang=true;chime()}if(e.target.
 <div id="stampFx"></div>
 <div class="toast" id="toast"></div>
 
-<script src="data.js?v=12112050"></script>
-<script src="intro.js?v=12112050"></script>
-<script src="app.js?v=12112050"></script>
-<script src="chat.js?v=12112050"></script>
-<script src="pick.js?v=12112050"></script>
+<script src="data.js?v=12112059"></script>
+<script src="intro.js?v=12112059"></script>
+<script src="app.js?v=12112059"></script>
+<script src="chat.js?v=12112059"></script>
+<script src="pick.js?v=12112059"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
 </body>
 </html>
