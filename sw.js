@@ -1,5 +1,5 @@
 /* 전시장 와이파이가 끊겨도 앱이 다시 열리게: 네트워크 우선, 실패하면 저장해 둔 파일 */
-const C='expo26-shell-v1';
+const C='expo26-booths-v1';
 self.addEventListener('install',e=>{self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(self.clients.claim())});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);

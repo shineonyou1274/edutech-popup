@@ -100,9 +100,9 @@ function render(){
         return `<button class="pk-card ${cons?'cons':''}" data-code="${b.code}"><span class="cd">${b.code}</span><span><div class="sv">${esc(b.c.service)}</div><div class="co">${esc(b.c.company)}${cons?' · 상담 코너':''}</div>${i.intro?`<div class="in">${esc(first(i.intro))}</div>`:''}${why.map(w=>`<span class="tg">${esc(w)}</span>`).join('')}</span></button>`}).join('')
        +(res.length>12?`<div class="pk-empty">가까운 순으로 12곳만 보여 드려요. 키워드를 더 고르면 좁혀져요.</div>`:'')
        +`<div class="pk-act"><button class="pk-btn c" id="pkMap">지도에 표시하기</button><button class="pk-btn" id="pkClr">다시 고르기</button></div>`
-       :`<div class="pk-empty">${dLbl(iso)}에는 딱 맞는 부스가 없어요.</div><div class="pk-act"><button class="pk-btn" id="pkClr">다시 고르기</button><button class="pk-btn c" id="pkDoc">운영진에게 맡기기</button></div>`}
+       :`<div class="pk-empty">${dLbl(iso)}에는 딱 맞는 부스가 없어요.</div><div class="pk-act"><button class="pk-btn" id="pkClr">다시 고르기</button>${window.ExpoConsult?'<button class="pk-btn c" id="pkDoc">운영진에게 맡기기</button>':''}</div>`}
        ${other?`<div class="pk-empty" style="margin-top:8px">${dLbl(other.d.iso)}에는 ${other.n}곳이 있어요. <button class="pk-btn" data-day="${other.d.iso}" style="padding:5px 10px;font-size:12px">${other.d.label} 보기</button></div>`:''}`}</div>
-   <div class="pk-foot">찾는 말이 없나요? <button id="pkChat">직접 적어서 찾기</button> · <button id="pkDoc2">운영진에게 맡기기</button></div>`;
+   <div class="pk-foot">찾는 말이 없나요? <button id="pkChat">직접 적어서 찾기</button>${window.ExpoConsult?' · <button id="pkDoc2">운영진에게 맡기기</button>':''}</div>`;
   $('#pkDays').innerHTML=B.dates.map(d=>`<button data-day="${d.iso}" class="${d.iso===iso?'on':''}">${d.label} ${d.dowKo}</button>`).join('');
   $$('#pkBody .pk-chips button').forEach(b=>b.onclick=()=>{const g=b.dataset.g,k=b.dataset.k;if(g==='lv')sel.lv=sel.lv===k?null:k;else sel[g].has(k)?sel[g].delete(k):sel[g].add(k);const y=$('#pkBody').scrollTop;render();$('#pkBody').scrollTop=y});
   $$('.pk-ov [data-day]').forEach(b=>b.onclick=()=>{X().setDay&&X().setDay(b.dataset.day);render()});

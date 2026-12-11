@@ -1,4 +1,4 @@
-/* 에듀테크 스탬프 팝업 · 대화형 추천(규칙·키워드 매칭, 외부 AI 없음)
+/* 부스 안내 · 대화형 추천(규칙·키워드 매칭, 외부 AI 없음)
  * 답은 data.js / intro.js(업체 소개)와 그날 부스 배정에 있는 내용만 사용.
  * 외부 챗봇 연결 자리: Store.config().chatUrl 이 있으면 상단에 링크 표시.
  */
@@ -165,7 +165,7 @@ function unassignedHits(p){
   return S.companies().filter(c=>!placed.has(c.id)).map(c=>scoreBooth({c,code:'',type:'none'},p)).filter(r=>r.sig>=3).map(r=>r.b.c).slice(0,3);
 }
 /* ---------- 답 만들기 ---------- */
-const STAFF='현장 운영진(블랙 티셔츠)에게 물어보세요.';
+const STAFF='현장 안내 부스에 물어보세요.';
 function cardHtml(b){
   const c=b.c,i=introOf(c),cons=b.type==='consult';
   return `<button class="cx-card ${cons?'cons':''}" data-code="${esc(b.code)}" data-day="${esc(b.day||curDay())}"><span class="cd">${esc(b.code)}</span><span class="bd"><div class="sv">${esc(c.service)}</div><div class="co">${esc(c.company)}</div>${i.intro?`<div class="in">${esc(firstSentence(i.intro))}</div>`:''}<span class="tg ${cons?'c':''}">${cons?'상담 코너':esc(c.tag)}</span>${i.target?`<span class="tg">${esc(i.target)}</span>`:''}</span><span class="ar">›</span></button>`;
@@ -179,7 +179,7 @@ function answer(q){
   /* 1) 부스 번호 직접 */
   const mc=raw.match(/(^|[^a-z])([ab])\s*[-–]?\s*0?(\d{1,2})(?!\d)/i);
   if(mc){const code=mc[2].toUpperCase()+'-'+(+mc[3]);const all=(()=>{try{return S.booths(day)}catch(e){return []}})();const b=all.find(x=>x.code===code);
-    if(!b)return {say:`${esc(code)} 부스는 배치도에 없어요. 시연 부스는 A-1~A-28, 상담 코너는 B-1~B-6이에요.`};
+    if(!b)return {say:`${esc(code)} 부스는 배치도에 없어요. 시연 부스는 A-1~A-28이에요.`};
     if(!b.c)return {say:`${dl} <b>${esc(code)}</b>는 아직 업체가 공개 전이에요. 정해지면 지도에 바로 보여요.`,acts:[['지도 보기','map']]};
     return {say:`${dl} <b>${esc(code)}</b>에는 이 업체가 있어요. 누르면 소개가 열려요.`,cards:[b]}}
   /* 2) 행사 기본 정보 (데이터에 있는 것만) */
@@ -202,7 +202,7 @@ function answer(q){
     named.forEach(c=>{const w=whereIs(c.id);const today=w.find(x=>x.d.iso===day);
       if(today)today.bs.forEach(b=>cards.push(b));
       else if(w.length)notes.push(`<b>${esc(c.service)}</b>(${esc(cleanCo(c.company))})는 ${dl}에는 없고, ${w.map(x=>`${x.d.label}(${x.d.dowKo}) ${x.bs.map(b=>b.code).join('·')}`).join(', ')}에 있어요.`);
-      else notes.push(`<b>${esc(c.service)}</b>(${esc(cleanCo(c.company))})는 참가 업체지만 아직 부스가 정해지지 않았어요. 상담 코너 공개를 기다려 주세요.`)});
+      else notes.push(`<b>${esc(c.service)}</b>(${esc(cleanCo(c.company))})는 이 날짜 시연 부스에는 없어요. 다른 날짜를 확인해 보세요.`)});
     if(cards.length||notes.length){
       const other=named.filter(c=>!cards.some(b=>b.c.id===c.id)).flatMap(c=>whereIs(c.id).map(x=>x.d.iso));
       return {say:(cards.length?`${dl} 기준으로 찾았어요. 누르면 소개가 열려요.`:'')+(notes.length?(cards.length?'<br>':'')+notes.join('<br>'):''),cards,switchTo:!cards.length&&other.length?other[0]:null}}
@@ -210,7 +210,7 @@ function answer(q){
   /* 6) 상담 코너만 물음 */
   const consB=bs.filter(b=>b.type==='consult');
   if(p.consult&&!p.subjects.length&&!p.topics.length){
-    if(!consB.length)return {say:`상담 코너 <b>B-1~B-6</b>은 ${dl} 업체가 아직 공개 전이에요. 시연 부스에 못 들어온 업체를 1:1로 만나는 자리이고, 위치는 지도 위쪽이에요.`,acts:[['지도 보기','map']]};
+    if(!consB.length)return {say:`이 앱은 시연 부스 안내용이에요. 다른 안내는 현장 안내 부스에서 받을 수 있어요.`,acts:[['지도 보기','map']]};
     return {say:`${dl} 상담 코너예요. 편하게 1:1로 물어볼 수 있어요.`,cards:consB.sort((a,b)=>+a.code.slice(2)-+b.code.slice(2))}}
   /* 7) 점수 추천 */
   if(!bs.length)return {say:`${dl} 부스 배정이 아직 올라오지 않았어요. ${STAFF}`};
@@ -224,7 +224,7 @@ function answer(q){
   const unNote=un.length?`부스가 아직 정해지지 않은 참가 업체: ${un.map(c=>esc(c.service)+'('+esc(cleanCo(c.company))+')').join(', ')}`:'';
   if(!good.length){
     if(od)return {say:`${dl}에는 맞는 부스를 찾지 못했어요. <b>${od.d.label}(${od.d.dowKo})</b>에는 ${od.n}곳이 있어요.`,switchTo:od.d.iso,note:unNote};
-    if(un.length)return {say:`${dl} 부스 중에는 찾지 못했어요. ${unNote}. 상담 코너 공개를 기다리시거나 ${STAFF}`};
+    if(un.length)return {say:`${dl} 부스 중에는 찾지 못했어요. ${unNote}. ${STAFF}`};
     if(p.level&&!hasSignal){const lv=ranked.filter(r=>r.s>0&&r.b.type==='demo').slice(0,5).map(r=>r.b);
       if(lv.length)return {say:`<b>${p.level.k}</b> 선생님께 맞는 ${dl} 부스 중 몇 곳이에요. 교과나 고민을 한마디 더 알려 주시면 더 좁혀 드려요.`,cards:lv,chips:true}}
     if(p.level&&!hasSignal&&!od&&!un.length)return {say:`<b>${p.level.k}</b> 대상이라고 적힌 부스는 ${dl} 목록에서 찾지 못했어요. 교과나 고민(평가, 업무, 수업 자료 등)으로 물어봐 주시거나 ${STAFF}`,chips:true};
@@ -246,7 +246,7 @@ function answer(q){
 
 /* ---------- 화면 ---------- */
 let ov=null,log=null,inp=null,lastQ='',busy=false;
-const CHIPS=['초등 수학 뭐 볼까','채점이 힘들어요','생기부 도와주는 것','코딩 로봇','수업 자료 만들기','학급 친구 관계','상담 코너는?'];
+const CHIPS=['초등 수학 뭐 볼까','채점이 힘들어요','생기부 도와주는 것','코딩 로봇','수업 자료 만들기','학급 친구 관계'];
 function build(){
   if(ov)return;
   ov=document.createElement('div');ov.className='cx-ov';ov.id='cxOv';
@@ -302,7 +302,7 @@ function ask(q,pre){
   setTimeout(()=>{d.remove();let r;try{r=answer(q)}catch(e){r={say:`지금은 답을 만들지 못했어요. ${STAFF}`}}
     /* 못 찾은 질문: 다음 길을 버튼으로 주고, 운영진이 볼 수 있게 남김(이름·연락처 없이 질문만) */
     if(!(r.cards&&r.cards.length)&&!(r.cons&&r.cons.length)&&!r.switchTo&&!(r.acts&&r.acts.length)){
-      r.acts=[['운영진에게 맡기기','docent'],['질문 5개로 추천받기','quiz']];
+      r.acts=[['질문으로 추천받기','quiz']];
       try{S.addLog({type:'chatmiss',uid:(X().me||{}).uid,day:curDay(),q:String(q).slice(0,80)})}catch(e){}}
     botSay(r);busy=false},380);
 }

@@ -1,14 +1,15 @@
 <!doctype html>
 <html lang="ko">
 <head>
+<script>window.EXPO_LITE=true;document.documentElement.classList.add("lite")</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#FBF6EC">
-<meta name="description" content="2026 경남 에듀테크 시연 설명회 · 부스 지도, 키워드로 부스 찾기, 체험 스탬프와 경품 뽑기, 1:1 상담 예약">
+<meta name="description" content="2026 경남 에듀테크 시연 설명회 · 부스 지도와 업체 소개, 키워드로 부스 찾기">
 <meta property="og:type" content="website">
 <meta property="og:title" content="2026 경남 에듀테크 시연 설명회">
-<meta property="og:description" content="12.14(월)~15(화) 창원컨벤션센터 제3전시장 · 부스 지도, 체험 스탬프, 경품 뽑기, 1:1 상담 예약">
-<meta property="og:image" content="https://shineonyou1274.github.io/edutech-popup/assets/og-v3.png">
+<meta property="og:description" content="12.14(월)~15(화) 창원컨벤션센터 제3전시장 · 부스 지도와 업체 소개, 키워드로 부스 찾기">
+<meta property="og:image" content="https://shineonyou1274.github.io/edutech-popup/assets/og-v3.png?v=b1">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://shineonyou1274.github.io/edutech-popup/">
@@ -822,6 +823,10 @@ td.n{font:700 12.5px var(--mono);text-align:right}
 #introB .lead,#howOv .lead{margin:8px 0 12px;font:700 15px/1.4 var(--body,inherit);color:var(--ink);text-align:center}
 #introB .lead em,#howOv .lead em{font-style:normal;color:var(--coral2)}
 #introB ol li small,#howOv ol li small{display:block;margin-top:2px;font-size:12.5px;font-weight:500;line-height:1.35;opacity:.72}
+
+/* ---- 부스 전용판 ---- */
+html.lite #tlVend,html.lite #tlCons,html.lite #surveyStrip,html.lite .st-drawers [data-fold="jar"],html.lite #navGacha,html.lite #nav [data-go="my"],html.lite .earn,html.lite .gearn,html.lite .gprog,html.lite #sndBtn,html.lite .vs,html.lite #v-gacha,html.lite #v-my{display:none!important}
+html.lite .st-row{display:block}html.lite .st-row .quiz-cta{width:100%}
 </style>
 </head>
 <body>
@@ -849,10 +854,10 @@ play.state=function(){return AC?AC.state:'none'};
 return play})();</script>
 <div id="intro"><div class="ishop"><div class="aw"></div>
 <div class="ibd"><div id="introA"><div class="k">EDUTECH POP-UP STORE</div><div class="nm" id="introNm"></div><div class="ev">12.14(월)~15(화) · 창원컨벤션센터 제3전시장</div><div class="op" id="introOp">OPEN</div></div>
-<div id="introB" class="how" hidden><div class="k">이렇게 즐겨요</div>
-<p class="lead">부스를 돌며 도장을 모으는<br><em>스탬프 투어</em>예요.</p>
-<ol><li><b>1</b><span>체험한 부스의 <em>QR</em>을 찍어요<small>폰 카메라로 비추면 방문 도장(체험 스탬프) 1개</small></span></li><li><b>2</b><span>10초 <em>체험 후기</em>를 남겨요<small>스탬프가 1개 더 찍혀요</small></span></li><li><b>3</b><span>스탬프 7개를 모으면 <em>경품 뽑기</em> 1번<small>뽑기는 아래 '경품 뽑기' 탭에서 해요</small></span></li><li><b>4</b><span>나가기 전 <em>설문 1분</em><small>바로 뽑기 1번 + 경품 추첨 응모</small></span></li></ol>
-<div class="ex">더 묻고 싶은 업체는 <em>1:1 상담 예약</em></div><button id="introGo">시작하기</button></div></div>
+<div id="introB" class="how" hidden><div class="k">이렇게 봐요</div>
+<p class="lead">어떤 부스가 어디 있는지<br><em>미리 살펴보고</em> 가요.</p>
+<ol><li><b>1</b><span><em>부스 지도</em>에서 위치를 봐요<small>월·화 부스가 달라요. 위에서 날짜를 골라요</small></span></li><li><b>2</b><span>카드를 누르면 <em>업체 소개</em><small>서비스 설명, 대상, 웹사이트</small></span></li><li><b>3</b><span><em>키워드로 찾기</em><small>학교급·교과·필요한 것만 고르면 돼요</small></span></li></ol>
+<button id="introGo">시작하기</button></div></div>
 <div class="icr"><span>주최</span><img src="assets/gne_logo.png" alt="경상남도교육청"></div></div><div class="skip" id="introSkip">화면을 누르면 바로 넘어가요</div></div>
 <script>(function(){var el=document.getElementById('intro');var skip=/[?&]s=|[?&]nointro/.test(location.search)||location.hash==='#admin';try{if(sessionStorage.getItem('expo26_intro'))skip=true}catch(e){}
 if(skip){el.remove();return}try{sessionStorage.setItem('expo26_intro','1')}catch(e){}
@@ -879,13 +884,13 @@ el.addEventListener('click',function(e){if(!rang){rang=true;chime()}if(e.target.
   <!-- 홈: 가게 진열창. 한 화면에 큰 버튼 4개, 나머지는 서랍 속 -->
   <section id="v-home">
     <div class="st-win">
-      <button class="st-tile a" id="tlMap"><i class="gl map"><b></b><b></b><b></b><b></b><b></b><b></b></i><span class="t">부스 지도</span><span class="s" id="tlMapS">28곳 + 상담 6곳 한눈에</span></button>
+      <button class="st-tile a" id="tlMap"><i class="gl map"><b></b><b></b><b></b><b></b><b></b><b></b></i><span class="t">부스 지도</span><span class="s" id="tlMapS">시연 부스 28곳 한눈에</span></button>
       <button class="st-tile b" id="tlPick"><i class="gl chips"><b></b><b></b><b></b></i><span class="t">키워드로 찾기</span><span class="s">고르기만 하면 돼요</span></button>
       <button class="st-tile c" id="tlVend"><i class="gl can"></i><span class="t">경품 뽑기</span><span class="s" id="tlCandy">스탬프 7개 모으면 1번</span></button>
       <button class="st-tile d" id="tlCons"><i class="gl talk"><b></b><b></b></i><span class="t">1:1 상담 예약</span><span class="s">상담 코너 B-1~B-6</span></button>
     </div>
     <div class="st-row">
-      <button class="quiz-cta st-pill" id="quizCta"><b class="q">나는 어디로 가지?</b><span class="s" id="quizCtaSub">질문 5개 추천 코스</span></button>
+      <button class="quiz-cta st-pill" id="quizCta"><b class="q">나는 어디로 가지?</b><span class="s" id="quizCtaSub">질문 4개 추천 코스</span></button>
       <button class="survey-strip st-pill t" id="surveyStrip"><b>설문 1분 → 바로 뽑기</b><span id="surveyStripSub">뽑기권 1장 + 추첨 응모</span><span class="ok hide" id="surveyStripOk">GO</span></button>
     </div>
     <div class="st-drawers"><button data-fold="jar">스탬프 현황</button><button data-fold="course" id="drCourse">내 코스</button></div>
@@ -970,7 +975,7 @@ el.addEventListener('click',function(e){if(!rang){rang=true;chime()}if(e.target.
   <footer class="st-footer">
     <div class="fl"><span>주최</span><img src="assets/gne_logo.png" alt="경상남도교육청"></div>
     <div class="ft">2026.12.14.(월)~15.(화) 10:00~17:00<br>창원컨벤션센터 제3전시장</div>
-    <div class="fs">로고 출처: 경상남도교육청 · <a href="#admin" id="staffLink">운영진</a></div>
+    <div class="fs">로고 출처: 경상남도교육청</div>
   </footer>
 </div>
 
@@ -986,24 +991,18 @@ el.addEventListener('click',function(e){if(!rang){rang=true;chime()}if(e.target.
 <div class="sheet" id="hello"></div>
 <div class="quiz" id="quiz"><div class="in" id="quizIn"></div></div>
 <div id="adminRoot"></div>
-<div id="howOv"><div class="hw"><div class="k">이렇게 즐겨요</div>
-<p class="lead">부스를 돌며 도장을 모으는<br><em>스탬프 투어</em>예요.</p>
-<ol><li><b>1</b><span>체험한 부스의 <em>QR</em>을 찍어요<small>폰 카메라로 비추면 방문 도장(체험 스탬프) 1개</small></span></li><li><b>2</b><span>10초 <em>체험 후기</em>를 남겨요<small>스탬프가 1개 더 찍혀요</small></span></li><li><b>3</b><span>스탬프 <i id="howN">7</i>개를 모으면 <em>경품 뽑기</em> 1번<small>뽑기는 아래 '경품 뽑기' 탭에서 해요</small></span></li><li><b>4</b><span>나가기 전 <em>설문 1분</em><small>바로 뽑기 1번 + 경품 추첨 응모</small></span></li></ol>
-<div class="ex">더 묻고 싶은 업체는 <em>1:1 상담 예약</em></div><button id="howX">확인</button></div></div>
+<div id="howOv"><div class="hw"><div class="k">이렇게 봐요</div>
+<p class="lead">어떤 부스가 어디 있는지<br><em>미리 살펴보고</em> 가요.</p>
+<ol><li><b>1</b><span><em>부스 지도</em>에서 위치를 봐요<small>월·화 부스가 달라요. 위에서 날짜를 골라요</small></span></li><li><b>2</b><span>카드를 누르면 <em>업체 소개</em><small>서비스 설명, 대상, 웹사이트</small></span></li><li><b>3</b><span><em>키워드로 찾기</em><small>학교급·교과·필요한 것만 고르면 돼요</small></span></li></ol>
+<button id="howX">확인</button></div></div>
 <div id="stampFx"></div>
 <div class="toast" id="toast"></div>
 
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="data.js?v=12101457"></script>
-<script src="intro.js?v=12101457"></script>
-<script src="sync.js?v=12101457"></script>
-<script src="app.js?v=12101457"></script>
-<script src="admin.js?v=12101457"></script>
-<script src="consult.js?v=12101457"></script>
-<script src="chat.js?v=12101457"></script>
-<script src="pick.js?v=12101457"></script>
+<script src="data.js?v=12112050"></script>
+<script src="intro.js?v=12112050"></script>
+<script src="app.js?v=12112050"></script>
+<script src="chat.js?v=12112050"></script>
+<script src="pick.js?v=12112050"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
 </body>
 </html>

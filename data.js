@@ -1115,7 +1115,7 @@ window.Store = (function(){
     for(let i=0;i<bl.length-1;i++)if(hm<bl[i+1])return i;return Math.max(0,bl.length-2)}
   function booths(day){
     const C=config(),a=C.assign[day]||{},sd=C.consultSched[day]||{},bi=blockIdx(day,C);
-    return Object.keys(a).map(code=>{
+    return Object.keys(a).filter(code=>!(window.EXPO_LITE&&code[0]!=='A')).map(code=>{
       if(code[0]==='A')return {day,code,type:'demo',cid:a[code],c:a[code]?company(a[code]):null};
       const mode=C.consultMode[code]||'rotate',sc=(sd[code]||[]).slice(0,C.consultBlocks.length-1),has=sc.some(Boolean);
       const cid=mode==='match'?null:(has?(sc[bi]||null):a[code]);
