@@ -638,9 +638,9 @@ function hello(){
 /* ---------- 탭 ---------- */
 function go(v,fromPop){if(!fromPop){const has=NAV.some(x=>x.name==='view');if(v!=='home'&&!has)navPush('view',()=>go('home',true));else if(v==='home'&&has){const i=NAV.map(x=>x.name).lastIndexOf('view');if(i===NAV.length-1){try{history.back();return}catch(e){}}NAV.splice(i,1);navStale++}}
   view=v;{const sh=$('.st-head');if(sh)sh.classList.toggle('mini',v!=='home')}$('#days').classList.toggle('compact',v==='map'||v==='gacha');if(v==='map')setTimeout(()=>{try{renderGrid()}catch(e){}},30);['home','map','gacha','my'].forEach(x=>$('#v-'+x).classList.toggle('hide',x!==v));$('.hero').classList.toggle('hide',v!=='home');
-  $('#nav button,.tnav[data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===v));window.scrollTo(0,0);renderAll();
+  $$('#nav button,.tnav[data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===v));window.scrollTo(0,0);renderAll();
   if(v==='map'&&filter==='course'&&me.course){const it=F.items.find(i=>i.code===me.course.codes[0]);if(it)setTimeout(()=>{const s=$('#mapScroll');s.scrollTop=Math.max(0,it.y*zoom-120);s.scrollLeft=Math.max(0,it.x*zoom-100)},30)}}
-$('#nav [data-go],.tnav[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+$$('#nav [data-go],.tnav[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
 
 const earnText=()=>`부스에서 QR을 찍으면 방문 도장(스탬프) 1개 · 후기 쓰면 +1 · ${cfg().stampsPerSpin}개 모으면 경품 뽑기 1번`;
 function renderAll(){window.dispatchEvent(new Event('expo-render'));$$('[data-earn]').forEach(e=>e.textContent=earnText());{const hn=$('#howN');if(hn)hn.textContent=cfg().stampsPerSpin}renderSnd();renderDays();renderHome();if(view==='map'||!$('#plan').innerHTML)renderMap();renderGacha();renderMy()}
