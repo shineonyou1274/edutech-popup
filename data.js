@@ -1,7 +1,7 @@
 /* 2026 경남 에듀테크 시연 설명회 · 에듀테크 스탬프 팝업 (시안 데이터)
  * 업체·부스 배정은 미확정 가안. 담당자 연락처는 넣지 않음.
  * 웹사이트: booths_draft.json site가 비어 있어 원본 참가업체 엑셀 '웹사이트' 열에서 채움.
- * 운영실(admin.html)에서 바꾼 값은 localStorage(expo26_config)에 저장되어 이 기본값을 덮어씀.
+ * 운영실(admin.html)에서 바꾼 값은 localStorage(expo26b_config)에 저장되어 이 기본값을 덮어씀.
  */
 window.EXPO_BASE = {
  "event": "2026 경남 에듀테크 시연 설명회",
@@ -1064,14 +1064,14 @@ window.EXPO_CONSENT_DEFAULT = '제공받는 자: {업체}\n이용 목적: 서비
 
 /* ---- 공용 저장소 (시안: localStorage, 배포 시 서버로 교체) ---- */
 window.Store = (function(){
-  const K={cfg:'expo26_config',me:'expo26_me',log:'expo26_log',raffle:'expo26_raffle',draw:'expo26_draw',survey:'expo26_survey',leads:'expo26_leads'};
+  const K={cfg:'expo26b_config',me:'expo26b_me',log:'expo26b_log',raffle:'expo26b_raffle',draw:'expo26b_draw',survey:'expo26b_survey',leads:'expo26b_leads'};
   const get=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
   const set=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
   const clone=o=>JSON.parse(JSON.stringify(o));
   const GIFT_PAL=['#E8798A','#3FA9A8','#46558F','#7DB84A','#E8B04A','#9AA3C7','#D97C73','#5B8DD6'];
   function GIFT_DEFAULT(){const ds=window.EXPO_BASE.dates.map(x=>x.iso),q=n=>{const o={};ds.forEach(k=>o[k]=n);return o};return [{name:'대박 선물(미정)',qty:q(2)},{name:'중간 선물(미정)',qty:q(20)},{name:'소소 선물(미정)',qty:q(68)}]}
   function config(){
-    const base=window.EXPO_BASE, o=get(K.cfg,{});
+    const base=window.EXPO_BASE, o=window.EXPO_LITE?{}:get(K.cfg,{});  /* 부스 안내판: 폰에 저장된 설정(옛 배정 등)은 읽지 않고 항상 이 파일 값 */
     return {
       stampsPerSpin:o.stampsPerSpin??base.config.stampsPerSpin,
       surveyUrl:o.surveyUrl??base.config.surveyUrl,

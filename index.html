@@ -844,6 +844,12 @@ html.lite #quizCta .qt{display:flex;flex-direction:column;gap:2px;min-width:0}
 html.lite #quizCta .q{color:#fff!important;font-size:19px}
 html.lite #quizCta .s{color:rgba(255,255,255,.92)!important}
 html.lite #quizCta .qgo{flex:0 0 auto;font:400 14px var(--pop);font-style:normal;background:#fff;color:var(--coral2,#c85a51);padding:9px 12px;border-radius:14px;white-space:nowrap}
+
+/* 메뉴 한곳에: 로고 아래 한 줄(화면 위에 붙어 따라옴) */
+.tmenu{position:sticky;top:0;z-index:25;display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:7px 14px 7px;background:var(--cream)}
+.tmenu .tnav{justify-content:center;padding:0 2px;gap:3px;height:36px;font-size:13.5px;min-width:0}
+html.lite .st-head.mini{position:static;box-shadow:none}
+@media(max-width:374px){.tmenu{gap:4px;padding:6px 12px}.tmenu .tnav{font-size:12.5px;padding:0 1px}.tmenu .tnav svg{width:13px;height:13px}.st-credit .by{display:inline}}
 </style>
 </head>
 <body>
@@ -864,7 +870,7 @@ function fast(k,seq){if(!AC||AC.state!=='running')return false;var b=buf[k];if(!
   var n=AC.createBufferSource();n.buffer=b;n.connect(AC.destination);n.start(0);return true}
 /* 느린 길(예비): <audio>. 미리 만들어 둔 것을 되감아 재생 */
 function el(k,seq){var a=els[k];if(!a){a=new Audio(uri[k]||(uri[k]=wav(get(k,seq))));a.preload='auto';els[k]=a}return a}
-function play(seq){try{if(localStorage.getItem('expo26_sound')==='0')return false;var k=JSON.stringify(seq);if(fast(k,seq))return true;
+function play(seq){try{if(localStorage.getItem('expo26b_sound')==='0')return false;var k=JSON.stringify(seq);if(fast(k,seq))return true;
   var a=el(k,seq);try{a.currentTime=0}catch(e){}a.volume=1;var p=a.play();if(p&&p.catch)p.catch(function(){});return true}catch(e){return false}}
 play.warm=function(list){try{list.forEach(function(seq){var k=JSON.stringify(seq);get(k,seq);if(AC&&!buf[k]){var d=smp[k],b=AC.createBuffer(1,d.length,SR);b.getChannelData(0).set(d);buf[k]=b}})}catch(e){}};
 play.state=function(){return AC?AC.state:'none'};
@@ -876,26 +882,27 @@ return play})();</script>
 <ol><li><b>1</b><span><em>부스 지도</em>에서 위치를 봐요<small>월·화 부스가 달라요. 위에서 날짜를 골라요</small></span></li><li><b>2</b><span>카드를 누르면 <em>업체 소개</em><small>서비스 설명, 대상, 웹사이트</small></span></li><li><b>3</b><span><em>키워드로 찾기</em><small>학교급·교과·필요한 것만 고르면 돼요</small></span></li></ol>
 <button id="introGo">시작하기</button></div></div>
 <div class="icr"><span>주최</span><img src="assets/gne_logo.png" alt="경상남도교육청"></div></div><div class="skip" id="introSkip">화면을 누르면 바로 넘어가요</div></div>
-<script>(function(){var el=document.getElementById('intro');var skip=/[?&]s=|[?&]nointro/.test(location.search)||location.hash==='#admin';try{if(sessionStorage.getItem('expo26_intro'))skip=true}catch(e){}
-if(skip){el.remove();return}try{sessionStorage.setItem('expo26_intro','1')}catch(e){}
-var first=true;try{first=!localStorage.getItem('expo26_seen')}catch(e){}
+<script>(function(){var el=document.getElementById('intro');var skip=/[?&]s=|[?&]nointro/.test(location.search)||location.hash==='#admin';try{if(sessionStorage.getItem('expo26b_intro'))skip=true}catch(e){}
+if(skip){el.remove();return}try{sessionStorage.setItem('expo26b_intro','1')}catch(e){}
+var first=true;try{first=!localStorage.getItem('expo26b_seen')}catch(e){}
 try{var kd=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);if(kd<'2026-12-14')document.getElementById('introOp').textContent='12.14 OPEN'}catch(e){}
 var t=['2026 경남','에듀테크 시연','설명회'],nm=document.getElementById('introNm'),n=0;nm.innerHTML=t.map(function(l,li){return (li===1?'<br><em>':(li===2?' ':''))+l.split('').map(function(ch){return ch===' '?' ':'<span style="animation-delay:'+(0.95+(n++)*0.055)+'s">'+ch+'</span>'}).join('')+(li===1?'</em>':'')}).join('');
 ['#D97C73','#3FA9A8','#2B3566','#7DB84A','#D97C73','#3FA9A8'].forEach(function(c,i){var d=document.createElement('i');d.className='cd';d.style.cssText='--c:'+c+';--d:'+(1.2+i*0.13)+'s;left:'+(8+i*16)+'%';el.appendChild(d)});
-function chime(){window.ExpoTone&&window.ExpoTone([[783.99,0,.22],[1046.5,.13,.26],[1318.5,.27,.5]])}var rang=false;var stage=0,done=false,close=function(){if(done)return;done=true;try{localStorage.setItem('expo26_seen','1')}catch(e){}el.classList.add('up');setTimeout(function(){el.remove()},650)};
+function chime(){window.ExpoTone&&window.ExpoTone([[783.99,0,.22],[1046.5,.13,.26],[1318.5,.27,.5]])}var rang=false;var stage=0,done=false,close=function(){if(done)return;done=true;try{localStorage.setItem('expo26b_seen','1')}catch(e){}el.classList.add('up');setTimeout(function(){el.remove()},650)};
 var how=function(){if(stage)return;stage=1;document.getElementById('introA').hidden=true;document.getElementById('introB').hidden=false;document.getElementById('introSkip').style.display='none'};
 var next=function(){if(first&&!stage)how();else if(!first)close()};
 el.addEventListener('click',function(e){if(!rang){rang=true;chime()}if(e.target.id==='introGo')close();else next()});setTimeout(next,first?3000:2700)})();</script>
 <div class="wrap" id="app">
   <header class="st-head">
     <div class="st-awn"></div>
-    <div class="st-credit"><span class="by">주최</span><img id="logo" src="assets/gne_logo.png" alt="경상남도교육청"><span class="ic-row"><button class="tnav on" data-go="home" aria-label="홈"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5.5 9.5V20h13V9.5"/></svg><span>홈</span></button><button class="tnav" data-go="map" aria-label="지도"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4L3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5L9 4z"/><path d="M9 4v13.5M15 6.5V20"/></svg><span>지도</span></button><button id="howBtn" class="icb" aria-label="이용법" title="이용법">?</button><button id="sndBtn" class="icb" aria-label="효과음 켜기/끄기" title="효과음"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path class="wave" d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/><path class="mute" d="M17 9l5 6M22 9l-5 6"/></svg></button></span></div>
+    <div class="st-credit"><span class="by">주최</span><img id="logo" src="assets/gne_logo.png" alt="경상남도교육청"><span class="ic-row"><button id="sndBtn" class="icb" aria-label="효과음 켜기/끄기" title="효과음"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path class="wave" d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/><path class="mute" d="M17 9l5 6M22 9l-5 6"/></svg></button></span></div>
     <div class="hero st-title">
       <div class="k">EDUTECH POP-UP STORE<span class="open" id="openTag">OPEN</span></div>
       <h1>2026 경남<br><em>에듀테크 시연</em> 설명회</h1>
       <div class="m">12.14(월)~15(화) 10:00~17:00 · 창원컨벤션센터 제3전시장</div>
     </div>
   </header>
+<nav class="tmenu" id="tmenu" aria-label="메뉴"><button class="tnav on" data-go="home"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5.5 9.5V20h13V9.5"/></svg><span>홈</span></button><button class="tnav" data-go="map"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4L3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5L9 4z"/><path d="M9 4v13.5M15 6.5V20"/></svg><span>지도</span></button><button class="tnav" id="mnPick"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>찾기</span></button><button class="tnav" id="mnQuiz"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7L12 3z"/></svg><span>추천</span></button><button class="tnav" id="howBtn" aria-label="이용법"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 115 0c0 1.7-2.5 2-2.5 4M12 17h.01"/></svg><span>도움말</span></button></nav>
   <nav class="days" id="days"></nav>
 
   <!-- 홈: 가게 진열창. 한 화면에 큰 버튼 4개, 나머지는 서랍 속 -->
@@ -1015,11 +1022,11 @@ el.addEventListener('click',function(e){if(!rang){rang=true;chime()}if(e.target.
 <div id="stampFx"></div>
 <div class="toast" id="toast"></div>
 
-<script src="data.js?v=12112101"></script>
-<script src="intro.js?v=12112101"></script>
-<script src="app.js?v=12112101"></script>
-<script src="chat.js?v=12112101"></script>
-<script src="pick.js?v=12112101"></script>
+<script src="data.js?v=12112105"></script>
+<script src="intro.js?v=12112105"></script>
+<script src="app.js?v=12112105"></script>
+<script src="chat.js?v=12112105"></script>
+<script src="pick.js?v=12112105"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
 </body>
 </html>

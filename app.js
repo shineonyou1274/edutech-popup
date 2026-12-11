@@ -30,7 +30,7 @@ const kst=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
 const today=kst();
 let day=(B.dates.find(d=>d.iso===today)||B.dates[0]).iso;
 const LITE=!!window.EXPO_LITE;  /* 부스 전용판: 지도·업체 소개·찾기만 */
-const TESTMODE=(()=>{let t=/[?&]test=1/.test(location.search)||/^(localhost|127\.)/.test(location.hostname);try{if(t)sessionStorage.setItem('expo26_test','1');else t=sessionStorage.getItem('expo26_test')==='1'}catch(e){}return t})();
+const TESTMODE=(()=>{let t=/[?&]test=1/.test(location.search)||/^(localhost|127\.)/.test(location.hostname);try{if(t)sessionStorage.setItem('expo26b_test','1');else t=sessionStorage.getItem('expo26b_test')==='1'}catch(e){}return t})();
 if(!TESTMODE){const tb=document.querySelector('.test-badge');if(tb)tb.remove()}
 let view='home', mode='grid', filter='all', zoom=null;
 let me=S.me();
@@ -44,7 +44,7 @@ function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clea
 
 /* ---------- 반짝 + 효과음(선택) ---------- */
 let AC=null;
-const SND={get on(){try{return localStorage.getItem('expo26_sound')!=='0'}catch(e){return true}},set(v){try{localStorage.setItem('expo26_sound',v?'1':'0')}catch(e){}}};
+const SND={get on(){try{return localStorage.getItem('expo26b_sound')!=='0'}catch(e){return true}},set(v){try{localStorage.setItem('expo26b_sound',v?'1':'0')}catch(e){}}};
 const toneSeq=seq=>{let t=0;return seq.map(([f,d])=>{const x=[f,t,d+.09];t+=d;return x})};
 function beep(seq){if(!SND.on||!window.ExpoTone)return;window.ExpoTone(toneSeq(seq))}
 const SFX={stamp:[[880,.07],[1318.5,.14]],coin:[[1568,.07],[2093,.16]],note:[[988,.08],[1174.7,.13]],push:[[660,.06],[880,.09]],rattle:[[300,.07],[340,.07],[300,.07]],drop:[[130,.12],[95,.18]],win:[[523.25,.09],[659.25,.09],[783.99,.09],[1046.5,.12],[1318.5,.34]],lose:[[440,.13],[392,.22]],again:[[659.25,.08],[880,.08],[659.25,.08],[880,.16]],ok:[[783.99,.08],[1046.5,.16]]};
@@ -135,7 +135,7 @@ function renderHome(){
     :`<div class="empty">부스에 들러 첫 체험 스탬프를 받아 보세요</div>`;
   $$('#shelf [data-open]').forEach(x=>x.onclick=()=>openBooth(x.dataset.open));
 }
-$('#quizCta').onclick=()=>openQuiz();{const cg=$('#courseGo');if(cg)cg.onclick=()=>openQuiz()}
+$('#quizCta').onclick=()=>openQuiz();{const cg=$('#courseGo');if(cg)cg.onclick=()=>openQuiz()}{const mq=$('#mnQuiz');if(mq)mq.onclick=()=>openQuiz();const mp=$('#mnPick');if(mp)mp.onclick=()=>$('#tlPick').click()}
 /* 홈 진열창 버튼과 서랍 */
 function fold(name,force){let opened=false;$$('#v-home .fold').forEach(f=>{const on=f.dataset.f===name&&(force||!f.classList.contains('open'));f.classList.toggle('open',on);if(on)opened=f});
   $$('.st-drawers button').forEach(b=>b.classList.toggle('on',!!opened&&b.dataset.fold===name));if(opened)setTimeout(()=>opened.scrollIntoView({behavior:'smooth',block:'nearest'}),60)}
@@ -638,9 +638,9 @@ function hello(){
 /* ---------- 탭 ---------- */
 function go(v,fromPop){if(!fromPop){const has=NAV.some(x=>x.name==='view');if(v!=='home'&&!has)navPush('view',()=>go('home',true));else if(v==='home'&&has){const i=NAV.map(x=>x.name).lastIndexOf('view');if(i===NAV.length-1){try{history.back();return}catch(e){}}NAV.splice(i,1);navStale++}}
   view=v;{const sh=$('.st-head');if(sh)sh.classList.toggle('mini',v!=='home')}$('#days').classList.toggle('compact',v==='map'||v==='gacha');if(v==='map')setTimeout(()=>{try{renderGrid()}catch(e){}},30);['home','map','gacha','my'].forEach(x=>$('#v-'+x).classList.toggle('hide',x!==v));$('.hero').classList.toggle('hide',v!=='home');
-  $$('#nav button,.tnav').forEach(b=>b.classList.toggle('on',b.dataset.go===v));window.scrollTo(0,0);renderAll();
+  $('#nav button,.tnav[data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===v));window.scrollTo(0,0);renderAll();
   if(v==='map'&&filter==='course'&&me.course){const it=F.items.find(i=>i.code===me.course.codes[0]);if(it)setTimeout(()=>{const s=$('#mapScroll');s.scrollTop=Math.max(0,it.y*zoom-120);s.scrollLeft=Math.max(0,it.x*zoom-100)},30)}}
-$$('#nav [data-go],.tnav').forEach(b=>b.onclick=()=>go(b.dataset.go));
+$('#nav [data-go],.tnav[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
 
 const earnText=()=>`부스에서 QR을 찍으면 방문 도장(스탬프) 1개 · 후기 쓰면 +1 · ${cfg().stampsPerSpin}개 모으면 경품 뽑기 1번`;
 function renderAll(){window.dispatchEvent(new Event('expo-render'));$$('[data-earn]').forEach(e=>e.textContent=earnText());{const hn=$('#howN');if(hn)hn.textContent=cfg().stampsPerSpin}renderSnd();renderDays();renderHome();if(view==='map'||!$('#plan').innerHTML)renderMap();renderGacha();renderMy()}
