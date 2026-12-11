@@ -838,6 +838,12 @@ html.lite #nav{display:none!important}
 html.lite #app{padding-bottom:28px!important}
 html.lite .sheet:not(.on){box-shadow:none!important}
 html.lite .st-head.mini{position:sticky;top:0;z-index:25;background:var(--cream);box-shadow:0 2px 0 rgba(43,53,102,.06)}
+
+html.lite #quizCta{display:flex!important;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;text-align:left;background:var(--coral,#D97C73)!important;border:0!important;color:#fff!important;padding:14px 14px 14px 18px;border-radius:20px;box-shadow:0 5px 0 rgba(160,70,62,.55)}
+html.lite #quizCta .qt{display:flex;flex-direction:column;gap:2px;min-width:0}
+html.lite #quizCta .q{color:#fff!important;font-size:19px}
+html.lite #quizCta .s{color:rgba(255,255,255,.92)!important}
+html.lite #quizCta .qgo{flex:0 0 auto;font:400 14px var(--pop);font-style:normal;background:#fff;color:var(--coral2,#c85a51);padding:9px 12px;border-radius:14px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -901,7 +907,7 @@ el.addEventListener('click',function(e){if(!rang){rang=true;chime()}if(e.target.
       <button class="st-tile d" id="tlCons"><i class="gl talk"><b></b><b></b></i><span class="t">1:1 상담 예약</span><span class="s">상담 코너 B-1~B-6</span></button>
     </div>
     <div class="st-row">
-      <button class="quiz-cta st-pill" id="quizCta"><b class="q">나는 어디로 가지?</b><span class="s" id="quizCtaSub">질문 4개 추천 코스</span></button>
+      <button class="quiz-cta st-pill" id="quizCta"><span class="qt"><b class="q">나는 어디로 가지?</b><span class="s" id="quizCtaSub">질문 4개 추천 코스</span></span><i class="qgo">추천받기 →</i></button>
       <button class="survey-strip st-pill t" id="surveyStrip"><b>설문 1분 → 바로 뽑기</b><span id="surveyStripSub">뽑기권 1장 + 추첨 응모</span><span class="ok hide" id="surveyStripOk">GO</span></button>
     </div>
     <div class="st-drawers"><button data-fold="jar">스탬프 현황</button><button data-fold="course" id="drCourse">내 코스</button></div>
@@ -923,7 +929,7 @@ el.addEventListener('click',function(e){if(!rang){rang=true;chime()}if(e.target.
       <div class="earn in" data-earn="1"></div>
       </div></div></div>
     </div>
-    <div class="fold" data-f="course"><div id="courseWrap"><div class="sec" id="courseBox"></div></div><div class="sec st-none" id="courseNone">아직 코스가 없어요. '나는 어디로 가지?'나 '키워드로 찾기'에서 만들 수 있어요.</div></div>
+    <div class="fold" data-f="course"><div id="courseWrap"><div class="sec" id="courseBox"></div></div><div class="sec st-none" id="courseNone">아직 코스가 없어요. 질문 몇 개만 답하면 만들어 드려요.<button class="btn c" id="courseGo" style="margin-top:10px">추천 코스 받기 →</button></div></div>
     <div class="fold" data-f="consult">
       <div class="hide"><div class="sec"><div class="cshelf" id="homeCons"></div></div></div>
       <div id="consultHome"></div>
@@ -1009,11 +1015,11 @@ el.addEventListener('click',function(e){if(!rang){rang=true;chime()}if(e.target.
 <div id="stampFx"></div>
 <div class="toast" id="toast"></div>
 
-<script src="data.js?v=12112059"></script>
-<script src="intro.js?v=12112059"></script>
-<script src="app.js?v=12112059"></script>
-<script src="chat.js?v=12112059"></script>
-<script src="pick.js?v=12112059"></script>
+<script src="data.js?v=12112101"></script>
+<script src="intro.js?v=12112101"></script>
+<script src="app.js?v=12112101"></script>
+<script src="chat.js?v=12112101"></script>
+<script src="pick.js?v=12112101"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
 </body>
 </html>

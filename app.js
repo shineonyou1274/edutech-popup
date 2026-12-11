@@ -135,7 +135,7 @@ function renderHome(){
     :`<div class="empty">부스에 들러 첫 체험 스탬프를 받아 보세요</div>`;
   $$('#shelf [data-open]').forEach(x=>x.onclick=()=>openBooth(x.dataset.open));
 }
-$('#quizCta').onclick=()=>openQuiz();
+$('#quizCta').onclick=()=>openQuiz();{const cg=$('#courseGo');if(cg)cg.onclick=()=>openQuiz()}
 /* 홈 진열창 버튼과 서랍 */
 function fold(name,force){let opened=false;$$('#v-home .fold').forEach(f=>{const on=f.dataset.f===name&&(force||!f.classList.contains('open'));f.classList.toggle('open',on);if(on)opened=f});
   $$('.st-drawers button').forEach(b=>b.classList.toggle('on',!!opened&&b.dataset.fold===name));if(opened)setTimeout(()=>opened.scrollIntoView({behavior:'smooth',block:'nearest'}),60)}
